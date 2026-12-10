@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IOPath — AI Workload → NAND I/O Journey Simulator</title>
+  <meta name="description" content="IOPath: an interactive 3D step-by-step simulator of an AI workload's I/O command journey — io_uring, blk-mq, NVMe driver, SQ/CQ rings, doorbells, IOMMU, PCIe, controller fetch, DMA, FTL/L2P, write buffer, FDP, GC, ECC, ONFI and NAND — and back.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%231E1B4B'/%3E%3Cpath d='M8 10h7l3 6h6' stroke='%23A5B4FC' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='16' r='2.6' fill='%234F46E5' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M8 22h16' stroke='%2334D399' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ================= Header ================= -->
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="IOPath home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#1E1B4B"/>
+            <path d="M7.5 10h7.5l3 6h6.5" stroke="#A5B4FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24.5" cy="16" r="2.8" fill="#4F46E5" stroke="#fff" stroke-width="1.3"/>
+            <path d="M7.5 22.5h17" stroke="#34D399" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="7.5" cy="10" r="1.6" fill="#E0E7FF"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">IOPath</span>
+          <span class="brand-sub">AI Workload → NAND I/O Journey</span>
+        </span>
+      </a>
+      <nav class="suite" aria-label="Portfolio suite">
+        <a href="https://guymdls.github.io/" class="suite-home">← Guy Medalsi</a>
+        <a href="https://guymdls.github.io/archstack/">ArchStack</a>
+        <a href="https://guymdls.github.io/speclab/">SpecLab</a>
+        <a href="https://guymdls.github.io/aistack/">AIStack</a>
+        <a href="https://guymdls.github.io/ssd-3d/">NVMe 3D Lab</a>
+      </nav>
+      <div class="toggles" role="group" aria-label="View options">
+        <button type="button" class="tgl" id="tgFollow" aria-pressed="true" title="Camera follows each step (A)"><span class="sw" aria-hidden="true"></span>Auto-follow</button>
+        <button type="button" class="tgl" id="tgIsolate" aria-pressed="false" title="Dim everything except the step's actors (I)"><span class="sw" aria-hidden="true"></span>Isolate</button>
+        <button type="button" class="tgl" id="tgLabels" aria-pressed="true" title="Show all entity labels (L)"><span class="sw" aria-hidden="true"></span>Labels</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <!-- ================= Left: scenarios ================= -->
+      <aside class="left" id="left" aria-label="Scenarios">
+        <div class="panel-head">
+          <span class="panel-title">Scenarios</span>
+          <button type="button" class="icon-btn" id="leftToggle" title="Collapse sidebar" aria-label="Collapse scenario sidebar">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="left-scroll">
+          <section class="legend" id="legend" aria-label="How to read"></section>
+          <nav class="scn-list" id="scnList"></nav>
+        </div>
+      </aside>
+
+      <!-- ================= Center: 3D stage ================= -->
+      <main class="stage">
+        <div class="viewport" id="viewport">
+          <div class="labels" id="labels" aria-hidden="true"></div>
+          <div class="banner" id="banner" aria-live="polite"></div>
+          <div class="zoomctl" role="group" aria-label="Zoom">
+            <button type="button" id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button type="button" id="zOut" title="Zoom out (−)" aria-label="Zoom out">−</button>
+            <button type="button" id="zFit" class="txt" title="Fit everything (F)">Fit</button>
+            <button type="button" id="zReset" class="txt" title="Reset camera angle">Reset</button>
+          </div>
+          <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom · click a part for details</div>
+          <div class="placeholder" id="placeholder" hidden></div>
+        </div>
+        <div class="transport" id="transport">
+          <div class="tp-btns">
+            <button type="button" class="tp" id="bRestart" title="Restart" aria-label="Restart">
+              <svg width="18" height="18" viewBox="0 0 20 20"><path d="M4 4v5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 12.5A6 6 0 1 0 5.5 6L4 9" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="tp" id="bPrev" title="Previous step (←)" aria-label="Previous step">
+              <svg width="18" height="18" viewBox="0 0 20 20"><path d="M5 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 4.5v11L8 10z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="tp tp-play" id="bPlay" title="Play / pause (Space)" aria-label="Play">
+              <svg class="i-play" width="22" height="22" viewBox="0 0 20 20"><path d="M6 3.8v12.4L16.2 10z" fill="currentColor"/></svg>
+              <svg class="i-pause" width="22" height="22" viewBox="0 0 20 20"><rect x="5" y="4" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="11.4" y="4" width="3.6" height="12" rx="1" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="tp" id="bNext" title="Next step (→)" aria-label="Next step">
+              <svg width="18" height="18" viewBox="0 0 20 20"><path d="M15 4v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4.5v11L12 10z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="seg" id="speedSeg" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.5">0.5×</button>
+            <button type="button" data-speed="1" class="is-on">1×</button>
+            <button type="button" data-speed="2">2×</button>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="ticks" id="ticks"></div>
+          </div>
+          <div class="stepcount" id="stepCount">0 / 0</div>
+        </div>
+      </main>
+
+      <!-- ================= Right: step + inspector ================= -->
+      <aside class="right" id="right" aria-label="Step details and live state">
+        <div class="panel-head">
+          <button type="button" class="icon-btn" id="rightToggle" title="Collapse panel" aria-label="Collapse details panel">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="panel-title" id="rightTitle">Step</span>
+        </div>
+        <div class="right-scroll">
+          <section class="card step-card" id="stepCard"></section>
+          <section class="card ent-card" id="entCard" hidden></section>
+          <section class="card outcome-card" id="outcomeCard" hidden></section>
+          <section class="card insp" id="insp">
+            <div class="tabs" role="tablist" id="tabs">
+              <button type="button" role="tab" data-tab="queues" class="is-on">Queues &amp; Doorbells</button>
+              <button type="button" role="tab" data-tab="l2p">IOMMU &amp; L2P</button>
+              <button type="button" role="tab" data-tab="nand">NAND &amp; WAF</button>
+              <button type="button" role="tab" data-tab="telem">OCP Telemetry</button>
+            </div>
+            <div class="tab-body" id="tabBody"></div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
