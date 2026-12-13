@@ -68,6 +68,17 @@ a { color: inherit; }
 .tgl[aria-pressed="true"] { background: var(--accent-soft); border-color: #A5B4FC; color: var(--accent-ink); }
 .tgl[aria-pressed="true"] .sw { background: var(--accent); }
 .tgl[aria-pressed="true"] .sw::after { transform: translateX(10px); }
+.cinema-launch-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 32px; padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #1E293B;
+  background: #0F172A;
+  color: #7DD3FC;
+  font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.cinema-launch-btn:hover { background: #1E293B; border-color: #38BDF8; color: #FFFFFF; }
 
 /* ---------------- Shell ---------------- */
 .shell { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--left-w) minmax(0, 1fr) var(--right-w); transition: grid-template-columns .2s ease; }
