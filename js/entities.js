@@ -45,9 +45,9 @@
 
     /* ---------------- Zone B · Host CPU & memory ---------------- */
     cpu: {
-      label: 'Host CPU', sub: 'cores + LAPIC (MSI-X)', zone: 'B',
-      pos: [-36, 0, -6.5], size: [6.4, 1.6, 6.4], color: '#94A3B8', shape: 'chip', style: 'cores',
-      desc: 'Host CPU socket. The submitting core runs the driver; its local APIC receives the MSI-X interrupt (a posted memory write to 0xFEEx_xxxx) when the controller posts a completion.'
+      label: 'Host CPU', sub: '2 CCDs + I/O die · LAPIC (MSI-X)', zone: 'B',
+      pos: [-36, 0, -6.5], size: [6.4, 1.6, 6.4], color: '#93C5FD', shape: 'chip', style: 'chiplets',
+      desc: 'Host CPU socket shown as a chiplet package: two compute dies (CCDs, 4 cores each) plus an I/O die holding the memory controllers, PCIe root ports and interrupt fabric. The submitting core runs the driver; its local APIC receives the MSI-X interrupt (a posted memory write to 0xFEEx_xxxx) when the controller posts a completion.'
     },
     dram_sq: {
       label: 'I/O Submission Queue', sub: 'SQ ring · host DRAM', zone: 'B',
@@ -70,9 +70,9 @@
       desc: 'When a transfer spans more than two memory pages, PRP2 points to a PRP List: a page of 8-byte Physical Region Page entries the controller walks to find each data page.'
     },
     iommu: {
-      label: 'IOMMU', sub: 'IOVA→PA · IOTLB', zone: 'B',
-      pos: [-23.5, 0, -6.5], size: [4.4, 1.8, 4.4], color: '#FCD34D', shape: 'chip',
-      desc: 'IOMMU (Intel VT-d / AMD-Vi). Every inbound DMA from the SSD carries an IOVA that is translated to a host physical address via the IOTLB (or a page-table walk on a miss) and permission-checked.'
+      label: 'IOMMU', sub: 'IOTLB · 4-level page walk', zone: 'B',
+      pos: [-23.5, 0, -6.5], size: [4.4, 1.8, 4.4], color: '#FCD34D', shape: 'chip', style: 'iotlb',
+      desc: 'IOMMU (Intel VT-d / AMD-Vi). Every inbound DMA from the SSD carries an IOVA that is translated to a host physical address via the IOTLB (the 4 cells on top light green on a hit, amber on a miss) or, on a miss, a 4-level page-table walk (the stepped ladder in front: PML4 → PDPT → PD → PT) and permission-checked.'
     },
     rc: {
       label: 'Root Complex', sub: 'PCIe Gen5 root port', zone: 'B',
@@ -82,10 +82,10 @@
 
     /* ---------------- Zone C · PCIe fabric ---------------- */
     pcie: {
-      label: 'PCIe Gen5 ×4', sub: '32 GT/s per lane · TLPs', zone: 'C',
+      label: 'PCIe Gen5 ×4', sub: '4 lanes · TX + RX pairs · TLPs', zone: 'C',
       pos: [0.6, 0, 0], size: [12, 0.25, 3.6], color: '#64748B', shape: 'link', style: 'lanes',
       anchor: [0.6, 0.25, 0],
-      desc: 'PCIe Gen5 ×4 link (4 lanes, 32 GT/s each, 128b/130b, ≈15.75 GB/s per direction). Carries Memory Read/Write TLPs, Completions with data and MSI-X writes; flow-controlled by credits with link-level ACK/NAK.'
+      desc: 'PCIe Gen5 ×4 link (4 lanes, 32 GT/s each, 128b/130b, ≈15.75 GB/s per direction). Each lane is drawn as its TX differential pair (host → device, indigo flow) and RX differential pair (device → host, teal flow). Carries Memory Read/Write TLPs, Completions with data and MSI-X writes; flow-controlled by credits with link-level ACK/NAK.'
     },
     pcie_sw: {
       label: 'PCIe switch', sub: 'P2P routing (GPUDirect)', zone: 'C',
@@ -100,9 +100,9 @@
       desc: 'GPU streaming multiprocessors. With GPUDirect Storage (cuFile), training data lands directly in HBM instead of bouncing through a host DRAM bounce buffer.'
     },
     hbm: {
-      label: 'HBM', sub: 'BAR1-mapped P2P target', zone: 'D',
+      label: 'HBM', sub: '8-Hi stacks · BAR1 P2P target', zone: 'D',
       pos: [-0.8, 0, -18.5], size: [4.4, 3.0, 4.4], color: '#4ADE80', shape: 'stack', style: 'hbm',
-      desc: 'GPU High Bandwidth Memory. A region is exposed through the GPU BAR1 aperture so the SSD can DMA read payloads straight into it (peer-to-peer).'
+      desc: 'GPU High Bandwidth Memory: two 8-high DRAM stacks on base logic dies, joined by through-silicon vias and sitting on a silicon interposer next to the GPU. A region is exposed through the GPU BAR1 aperture so the SSD can DMA read payloads straight into it (peer-to-peer).'
     },
 
     /* ---------------- Zone E · SSD controller ---------------- */
@@ -133,8 +133,8 @@
     },
     ssd_dram: {
       label: 'SSD DRAM', sub: 'L2P table (~1 B / 1 KiB)', zone: 'E',
-      pos: [27.8, B, -8.6], size: [9.2, 1.0, 2.6], color: '#5EEAD4', shape: 'box', style: 'dimm',
-      desc: 'Controller DRAM holding the L2P mapping table (≈4 bytes per 4 KiB page ⇒ ~1 GB per TB) plus metadata. PLP guarantees dirty map updates are journaled to NAND on power loss.'
+      pos: [27.8, B, -8.6], size: [9.2, 1.0, 2.6], color: '#5EEAD4', shape: 'box', style: 'l2p',
+      desc: 'Controller DRAM holding the L2P mapping table (≈4 bytes per 4 KiB page ⇒ ~1 GB per TB) plus metadata. The 8 entry cells on top mirror the most recent L2P lookups/updates (amber = just remapped, green = mapped, teal = read lookup). PLP guarantees dirty map updates are journaled to NAND on power loss.'
     },
     ssd_wbuf: {
       label: 'Write buffer', sub: 'SRAM/DRAM write cache', zone: 'E',
@@ -152,9 +152,9 @@
       desc: 'Garbage collection. Selects a victim block (most invalid pages), relocates the still-valid pages to a fresh block, then erases the victim. Relocated bytes are the source of write amplification.'
     },
     ssd_ecc: {
-      label: 'LDPC ECC', sub: 'encode · decode', zone: 'E',
-      pos: [31.6, B, 7.4], size: [3.6, 1.6, 3.4], color: '#F9A8D4', shape: 'chip',
-      desc: 'LDPC error correction. Encodes parity on the way to NAND and decodes (hard → soft decision, read-retry) on the way back so raw bit errors never reach the host.'
+      label: 'LDPC ECC', sub: 'encode · decode · Tanner graph', zone: 'E',
+      pos: [31.6, B, 7.4], size: [3.6, 1.6, 3.4], color: '#F9A8D4', shape: 'chip', style: 'ldpc',
+      desc: 'LDPC error correction, drawn as its Tanner graph: variable nodes (codeword bits, front row) connected to check nodes (parity equations, back row). It encodes parity on the way to NAND and iteratively decodes (hard → soft decision, read-retry) on the way back so raw bit errors never reach the host.'
     },
     ssd_plp: {
       label: 'PLP caps', sub: 'hold-up energy', zone: 'E',
@@ -167,16 +167,16 @@
       desc: 'Telemetry and OCP log engine: SMART / Health Extended (Log C0h: Physical Media Units Written/Read, etc.), Latency Monitor (Log C3h) buckets, and Telemetry Host/Controller-Initiated logs (DA1/DA2).'
     },
     ssd_onfi: {
-      label: 'Flash channels', sub: 'ONFI / Toggle ×4', zone: 'E',
-      pos: [38.6, B, 1], size: [3, 1.4, 8.4], color: '#A5B4FC', shape: 'chip',
-      desc: 'Back-end flash channel controllers (ONFI / Toggle NAND interface). Each channel issues command, address and data cycles to its dies: program (80h–10h), read (00h–30h), erase (60h–D0h), status polls.'
+      label: 'Flash channels', sub: 'ONFI / Toggle · CH0–CH3', zone: 'E',
+      pos: [38.6, B, 0], size: [3, 1.4, 8.6], color: '#A5B4FC', shape: 'chip', style: 'channels',
+      desc: 'Back-end flash channel controllers (ONFI / Toggle NAND interface), one per channel CH0–CH3, each wired to its own die. Each channel issues command, address and data cycles: program (80h–10h), read (00h–30h), erase (60h–D0h), status polls. The LED turns amber and data beads flow along the channel bus while its die is busy.'
     },
 
     /* ---------------- Zone F · NAND ---------------- */
     nand: {
-      label: 'NAND array', sub: '4 dies × 6 blocks × 8 pages', zone: 'F',
-      pos: [58, 0, 0], size: [27.4, 1.2, 19.4], color: '#334155', shape: 'grid', style: 'dies',
-      desc: 'NAND flash: 4 dies (one per channel) × 6 erase blocks × 8 pages shown. Pages are programmed in order inside an erased block, cannot be overwritten in place, and a block is the smallest erasable unit.'
+      label: 'NAND array', sub: '4 dies · 2 planes · 3 blocks/plane · 8 WL pages', zone: 'F',
+      pos: [58, 0, 0], size: [27.4, 3.6, 19.4], color: '#334155', shape: 'grid', style: 'dies',
+      desc: '3D NAND flash organised exactly like a real device: 4 dies (one per channel, each a LUN with its own R/B# ready-busy LED and ONFI bond pads) → 2 planes per die (the block address LSB selects the plane: even blocks in Plane 0, odd blocks in Plane 1) → 3 erase blocks per plane → 8 pages per block. Each block is drawn as a vertical 3D NAND stack: every page is one wordline layer (WL0 at the bottom, programmed first), with a wordline staircase on the right, vertical channel-hole strings and copper bitlines on top, and a page buffer (data/cache register) in front of each plane. Pages are programmed in order inside an erased block, cannot be overwritten in place, and the block is the smallest erasable unit.'
     },
 
     /* ---------------- Zone G · OOB management ---------------- */

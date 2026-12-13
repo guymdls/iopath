@@ -1,7 +1,7 @@
 /* IOPath — UI controller (ENGINE owner)
  * Exposes window.IOPathApp = { state, load(id, step), goto(step), play(), pause(), next(), prev(), restart(), world }
  * URL: ?s=<scenarioId>&step=<n>  (n = 0 overview, 1..N = step number as shown in the UI)
- *      QA extras: &t=<0..1> freeze the step's packet animation at that fraction, &follow=0, &iso=1, &labels=0, &tab=<queues|l2p|nand|telem>
+ *      QA extras: &t=<0..1> freeze the step's packet animation at that fraction, &follow=0, &iso=1, &labels=0, &tab=<queues|l2p|nand|telem>, &zoom=<factor>
  */
 (function () {
   'use strict';
@@ -317,21 +317,24 @@
 
   function tabNand(st, base) {
     var pc = (WAPI && WAPI.pageColor) || function () { return '#F8FAFC'; };
-    var h = '<div class="sec"><div class="sec-h"><span>NAND array mirror</span><span>4 dies × 6 blocks × 8 pages</span></div><div class="heat">';
+    var h = '<div class="sec"><div class="sec-h"><span>NAND array mirror</span><span>4 dies · 2 planes · 3 blocks · 8 WL</span></div><div class="heat">';
     var cnt = { erased: 0, valid: 0, invalid: 0, prog: 0, read: 0, gc: 0 };
     (st.nand || []).forEach(function (die, d) {
-      var g = '';
+      var planes = ['', ''];
       die.forEach(function (blk, b) {
+        var g = '';
         blk.forEach(function (pg, p) {
           cnt[pg.st] = (cnt[pg.st] || 0) + 1;
           var bp = base && base.nand ? base.nand[d][b][p] : null;
           var changed = bp && (bp.st !== pg.st || bp.tag !== pg.tag);
-          g += '<div class="pg' + (pg.st === 'prog' || pg.st === 'read' ? ' pulse' : '') + '" style="--c:' + pc(pg) + (changed ? ';outline:1.5px solid #1E293B;outline-offset:-1px' : '') + '" title="Die ' + d + ' · Block ' + b + ' · Page ' + p + ' — ' + esc(pg.st) + (pg.tag ? ' · ' + esc(pg.tag) : '') + '"></div>';
+          g += '<div class="pg' + (pg.st === 'prog' || pg.st === 'read' ? ' pulse' : '') + '" style="--c:' + pc(pg) + (changed ? ';outline:1.5px solid #1E293B;outline-offset:-1px' : '') + '" title="Die ' + d + ' · Plane ' + (b % 2) + ' · Block ' + b + ' · Page ' + p + ' (WL' + p + ') — ' + esc(pg.st) + (pg.tag ? ' · ' + esc(pg.tag) : '') + '"></div>';
         });
+        planes[b % 2] += '<div class="blk-row"><span class="blk-id">B' + b + '</span><div class="die-g">' + g + '</div></div>';
       });
-      h += '<div class="die"><div class="die-h"><span>Die ' + d + '</span><span>CH' + d + '</span></div><div class="die-g">' + g + '</div></div>';
+      h += '<div class="die"><div class="die-h"><span>Die ' + d + ' · LUN' + d + '</span><span>CH' + d + '</span></div><div class="die-pl">' +
+        planes.map(function (pl, i) { return '<div class="pl"><div class="pl-h">Plane ' + i + '</div>' + pl + '</div>'; }).join('') + '</div></div>';
     });
-    h += '</div><div class="pg-legend">' +
+    h += '</div><div class="pg-note">Each row = one erase block · cells = pages WL0 → WL7 (programmed bottom-up) · block address LSB selects the plane</div><div class="pg-legend">' +
       [['erased', '#F8FAFC'], ['valid / host', '#10B981'], ['ruh0', '#2563EB'], ['ruh1', '#7C3AED'], ['ruh2', '#0D9488'], ['invalid', '#C9AFAF'], ['prog', '#F59E0B'], ['read', '#14B8A6'], ['gc', '#F97316']]
         .map(function (x) { return '<span style="--c:' + x[1] + '"><i></i>' + x[0] + '</span>'; }).join('') + '</div></div>';
     var c = st.counters || {}, bc = base ? base.counters || {} : null;
@@ -629,6 +632,7 @@
     var step = q.step != null ? parseInt(q.step, 10) : 0;
     load(q.s || q.scenario, isFinite(step) ? step : 0, { initial: true, freezeT: step > 0 ? freeze : null });
     if (S.selected) select(S.selected);
+    if (q.zoom && world && isFinite(Number(q.zoom)) && Number(q.zoom) > 0) { setTimeout(function () { world.zoomBy(clamp(Number(q.zoom), 0.25, 6)); }, 60); }
     if (q.autoplay === '1') play();
   }
 

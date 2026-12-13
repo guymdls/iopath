@@ -364,13 +364,32 @@
       box(rec, rec.body, s[0] * 0.84, 0.05, s[2] * 0.8, 0, s[1], 0, lighten(def.color, 0.45), { edges: false, pick: false, shadow: false });
     };
 
+    function chipPins(rec, s) {
+      var pm = mat(rec, '#94A3B8', { hl: false });
+      var np = 4;
+      for (var k = 0; k < np; k++) {
+        var off = (k - (np - 1) / 2) * (s[0] / (np + 0.5));
+        box(rec, rec.body, 0.18, 0.12, 0.35, off, 0, s[2] / 2 + 0.17, null, { material: pm, edges: false, pick: false, shadow: false });
+        var offz = (k - (np - 1) / 2) * (s[2] / (np + 0.5));
+        box(rec, rec.body, 0.35, 0.12, 0.18, s[0] / 2 + 0.17, 0, offz, null, { material: pm, edges: false, pick: false, shadow: false });
+      }
+    }
+
+    function pinOneDot(rec, x, y, z) {
+      var m = mat(rec, '#334155', { hl: false });
+      cyl(rec, rec.body, 0.14, 0.03, x, y, z, null, { material: m, edges: false, pick: false, seg: 14 });
+    }
+
     B.chip = function (rec, def) {
       var s = def.size, sub = s[1] * 0.32;
       box(rec, rec.body, s[0], sub, s[2], 0, 0, 0, '#E7EBF0');
       if (def.style === 'cores') {
         var cw = s[0] * 0.36, cd = s[2] * 0.36, g = s[0] * 0.05;
         for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
-          box(rec, rec.body, cw, s[1] - sub, cd, (i - 0.5) * (cw + g), sub, (j - 0.5) * (cd + g), def.color);
+          var ccx = (i - 0.5) * (cw + g), ccz = (j - 0.5) * (cd + g);
+          box(rec, rec.body, cw, s[1] - sub, cd, ccx, sub, ccz, def.color);
+          // per-core L1 / TCM cap
+          box(rec, rec.body, cw * 0.62, 0.06, cd * 0.62, ccx, s[1], ccz, lighten(def.color, 0.55), { edges: false, pick: false, shadow: false });
         }
       } else if (def.style === 'sm') {
         box(rec, rec.body, s[0] * 0.78, (s[1] - sub) * 0.55, s[2] * 0.78, 0, sub, 0, darken(def.color, 0.12));
@@ -380,15 +399,126 @@
         }
       } else {
         box(rec, rec.body, s[0] * 0.66, s[1] - sub, s[2] * 0.66, 0, sub, 0, def.color);
+        // inset die window + pin-1 marker for a more realistic package top
+        box(rec, rec.body, s[0] * 0.4, 0.04, s[2] * 0.4, 0, s[1], 0, lighten(def.color, 0.45), { edges: false, pick: false, shadow: false });
+        pinOneDot(rec, -s[0] * 0.33 + 0.32, s[1], -s[2] * 0.33 + 0.32);
       }
-      // pins
-      var pm = mat(rec, '#94A3B8', { hl: false });
-      var np = 4;
-      for (var k = 0; k < np; k++) {
-        var off = (k - (np - 1) / 2) * (s[0] / (np + 0.5));
-        box(rec, rec.body, 0.18, 0.12, 0.35, off, 0, s[2] / 2 + 0.17, null, { material: pm, edges: false, pick: false, shadow: false });
-        var offz = (k - (np - 1) / 2) * (s[2] / (np + 0.5));
-        box(rec, rec.body, 0.35, 0.12, 0.18, s[0] / 2 + 0.17, 0, offz, null, { material: pm, edges: false, pick: false, shadow: false });
+      chipPins(rec, s);
+    };
+
+    /* Host CPU as a chiplet package: 2 compute dies (4 cores each) + I/O die */
+    B.chiplets = function (rec, def) {
+      var s = def.size, sub = s[1] * 0.28;
+      box(rec, rec.body, s[0], sub, s[2], 0, 0, 0, '#E7EBF0');
+      var ccdW = s[0] * 0.4, ccdD = s[2] * 0.42;
+      [-1, 1].forEach(function (sx) {
+        var x = sx * s[0] * 0.235, z = -s[2] * 0.19;
+        box(rec, rec.body, ccdW, 0.22, ccdD, x, sub, z, darken(def.color, 0.28));
+        for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+          box(rec, rec.body, ccdW * 0.4, s[1] - sub - 0.22, ccdD * 0.4, x + (i - 0.5) * ccdW * 0.48, sub + 0.22, z + (j - 0.5) * ccdD * 0.48, def.color, { softEdges: true });
+        }
+      });
+      // I/O die: memory controllers, PCIe root ports, interrupt fabric
+      box(rec, rec.body, s[0] * 0.8, (s[1] - sub) * 0.5, s[2] * 0.24, 0, sub, s[2] * 0.28, '#CBD5E1');
+      for (var k = 0; k < 6; k++) {
+        box(rec, rec.body, s[0] * 0.08, 0.05, s[2] * 0.12, (k - 2.5) * s[0] * 0.12, sub + (s[1] - sub) * 0.5, s[2] * 0.28, '#64748B', { edges: false, pick: false, shadow: false });
+      }
+      pinOneDot(rec, -s[0] * 0.42, sub, -s[2] * 0.42);
+      chipPins(rec, s);
+    };
+
+    /* IOMMU: IOTLB entry cells on top + 4-level page-walk ladder in front */
+    B.iotlb = function (rec, def) {
+      var s = def.size, sub = s[1] * 0.3;
+      box(rec, rec.body, s[0], sub, s[2], 0, 0, 0, '#E7EBF0');
+      var bodyH = (s[1] - sub) * 0.55;
+      box(rec, rec.body, s[0] * 0.78, bodyH, s[2] * 0.72, 0, sub, -s[2] * 0.06, def.color);
+      var top = sub + bodyH;
+      rec.tlbCells = [];
+      for (var i = 0; i < 4; i++) {
+        var m = mat(rec, '#FFFBEB', { hl: false });
+        var c = box(rec, rec.body, s[0] * 0.15, 0.34, s[2] * 0.48, (i - 1.5) * s[0] * 0.18, top, -s[2] * 0.06, null, { material: m, softEdges: true });
+        c.userData.base = top;
+        rec.tlbCells.push({ mat: m, mesh: c, pop: 0 });
+      }
+      rec.walkMats = [];
+      for (var k = 0; k < 4; k++) {
+        var wm = mat(rec, '#FDE68A', { hl: false });
+        var ww = s[0] * (0.78 - k * 0.15);
+        box(rec, rec.body, ww, 0.18, 0.6, -s[0] * 0.39 + ww / 2, k * 0.2, s[2] / 2 + 0.5, null, { material: wm, softEdges: true });
+        rec.walkMats.push(wm);
+      }
+      rec.walkFlash = 0;
+    };
+
+    /* SSD DRAM with a live L2P mapping-table strip on top */
+    B.l2p = function (rec, def) {
+      var s = def.size;
+      box(rec, rec.body, s[0], 0.28, s[2], 0, 0, 0, def.color);
+      for (var i = 0; i < 4; i++) {
+        box(rec, rec.body, s[0] / 4 * 0.78, s[1] - 0.28, s[2] * 0.62, (i - 1.5) * s[0] / 4, 0.28, -0.15, '#475569');
+      }
+      box(rec, rec.body, s[0] * 0.9, 0.06, 0.32, 0, 0.28, s[2] / 2 - 0.25, '#FBBF24', { edges: false, pick: false, shadow: false });
+      rec.l2pRows = [];
+      for (var r2 = 0; r2 < 8; r2++) {
+        var m = mat(rec, '#E2E8F0', { hl: false });
+        var x = (r2 - 3.5) * s[0] / 8.4;
+        var c = box(rec, rec.body, s[0] / 8.4 * 0.74, 0.14, s[2] * 0.46, x, s[1], -0.15, null, { material: m, softEdges: true });
+        rec.l2pRows.push({ mat: m, mesh: c, pop: 0 });
+      }
+    };
+
+    /* LDPC engine drawn as its Tanner graph (variable nodes ↔ check nodes) */
+    B.ldpc = function (rec, def) {
+      var s = def.size, sub = s[1] * 0.3;
+      box(rec, rec.body, s[0], sub, s[2], 0, 0, 0, '#E7EBF0');
+      box(rec, rec.body, s[0] * 0.84, 0.34, s[2] * 0.84, 0, sub, 0, def.color);
+      var y0 = sub + 0.34;
+      var vm = mat(rec, '#FDF2F8'), cm = mat(rec, '#BE185D'), em = mat(rec, '#DB2777', { glossy: true });
+      var vx = [], cz = [];
+      for (var i = 0; i < 6; i++) {
+        var x = (i - 2.5) * s[0] * 0.13;
+        vx.push([x, s[2] * 0.24]);
+        cyl(rec, rec.body, 0.16, 0.44, x, y0, s[2] * 0.24, null, { material: vm, seg: 14, softEdges: true });
+      }
+      for (var j = 0; j < 3; j++) {
+        var x2 = (j - 1) * s[0] * 0.25;
+        cz.push([x2, -s[2] * 0.24]);
+        box(rec, rec.body, 0.38, 0.44, 0.38, x2, y0, -s[2] * 0.24, null, { material: cm, softEdges: true });
+      }
+      var H = [[0, 1, 2, 3], [1, 2, 4, 5], [0, 3, 4, 5]];
+      H.forEach(function (row, jj) {
+        row.forEach(function (ii) {
+          var a = cz[jj], b = vx[ii], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz);
+          var e = new THREE.Mesh(new THREE.BoxGeometry(L, 0.05, 0.06), em);
+          e.position.set((a[0] + b[0]) / 2, y0 + 0.22, (a[1] + b[1]) / 2);
+          e.rotation.y = -Math.atan2(dz, dx);
+          e.raycast = function () { };
+          rec.body.add(e);
+        });
+      });
+      chipPins(rec, s);
+    };
+
+    /* ONFI back-end: one channel controller per die (CH0–CH3) with busy LEDs */
+    var ONFI_CH_Z = [-3.15, -1.05, 3.15, 1.05];
+    B.channels = function (rec, def) {
+      var s = def.size;
+      box(rec, rec.body, s[0], 0.36, s[2], 0, 0, 0, '#E7EBF0');
+      rec.chanLeds = [];
+      var cols = ['#A5B4FC', '#C4B5FD', '#A5B4FC', '#C4B5FD'];
+      for (var ch = 0; ch < 4; ch++) {
+        var z = ONFI_CH_Z[ch];
+        box(rec, rec.body, s[0] * 0.74, s[1] - 0.36, 1.7, -0.15, 0.36, z, cols[ch]);
+        for (var f = 0; f < 3; f++) {
+          box(rec, rec.body, s[0] * 0.5, 0.05, 0.24, -0.15, s[1], z - 0.45 + f * 0.45, lighten(cols[ch], 0.55), { edges: false, pick: false, shadow: false });
+        }
+        var lm = new THREE.MeshBasicMaterial({ color: col('#22C55E') });
+        var led = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 14), lm);
+        led.position.set(s[0] / 2 - 0.3, s[1] - 0.02, z);
+        led.raycast = function () { };
+        rec.body.add(led);
+        rec.chanLeds.push({ mesh: led, mat: lm, on: false });
       }
     };
 
@@ -496,30 +626,54 @@
 
     B.hbm = function (rec, def) {
       var s = def.size;
-      box(rec, rec.body, s[0], 0.3, s[2], 0, 0, 0, '#E7EBF0');
+      box(rec, rec.body, s[0], 0.22, s[2], 0, 0, 0, '#E7EBF0'); // silicon interposer
+      var nL = 8, base = 0.22, baseH = 0.3, lh = (s[1] - base - baseH) / nL;
       for (var k = 0; k < 2; k++) {
         var x = (k - 0.5) * s[0] * 0.48;
-        for (var i = 0; i < 4; i++) {
-          box(rec, rec.body, s[0] * 0.38, (s[1] - 0.3) / 4 * 0.86, s[2] * 0.78, x, 0.3 + i * (s[1] - 0.3) / 4, 0, i % 2 ? def.color : lighten(def.color, 0.3), { softEdges: true });
+        box(rec, rec.body, s[0] * 0.4, baseH, s[2] * 0.82, x, base, 0, '#475569'); // base logic die
+        for (var i = 0; i < nL; i++) {
+          box(rec, rec.body, s[0] * 0.38, lh * 0.8, s[2] * 0.78, x, base + baseH + i * lh, 0, i % 2 ? def.color : lighten(def.color, 0.32), { softEdges: true });
+        }
+        // TSV columns visible on the front face
+        var tm = mat(rec, '#166534', { hl: false });
+        for (var t = 0; t < 3; t++) {
+          box(rec, rec.body, 0.06, s[1] - base - baseH, 0.06, x + (t - 1) * s[0] * 0.1, base + baseH, s[2] * 0.39 + 0.02, null, { material: tm, edges: false, pick: false, shadow: false });
         }
       }
     };
 
     B.lanes = function (rec, def) {
       var g = rec.body, ox = def.pos[0], oz = def.pos[2];
-      var m = mat(rec, '#475569', { glossy: true });
-      rec.laneMat = m;
+      var mTx = mat(rec, '#475569', { glossy: true }), mRx = mat(rec, '#5B6B82', { glossy: true });
+      rec.laneMat = mTx;
+      rec.laneMats = [mTx, mRx];
+      rec.laneBeads = [];
       var segs = [[-14.4, -8.5], [-4.3, 8.3]];
       var zs = [-1.35, -0.45, 0.45, 1.35];
+      var beadGeo = new THREE.BoxGeometry(0.62, 0.08, 0.13);
       segs.forEach(function (sg) {
-        zs.forEach(function (z) {
-          var L = sg[1] - sg[0];
-          box(rec, g, L, 0.16, 0.42, (sg[0] + sg[1]) / 2 - ox, 0, z - oz, null, { material: m, softEdges: true });
+        var L = sg[1] - sg[0], cx = (sg[0] + sg[1]) / 2 - ox;
+        zs.forEach(function (z, li) {
+          // each lane = TX differential pair (host → device) + RX differential pair (device → host)
+          [[-0.13, mTx, 1, '#A5B4FC'], [0.13, mRx, -1, '#5EEAD4']].forEach(function (pr, pi) {
+            box(rec, g, L, 0.14, 0.15, cx, 0, z + pr[0] - oz, null, { material: pr[1], softEdges: true });
+            for (var bi = 0; bi < 2; bi++) {
+              var bm = new THREE.MeshBasicMaterial({ color: col(pr[3]), transparent: true, opacity: 0, depthWrite: false });
+              var bead = new THREE.Mesh(beadGeo, bm);
+              bead.position.set(cx, 0.19, z + pr[0] - oz);
+              bead.visible = false; bead.raycast = function () { };
+              g.add(bead);
+              rec.laneBeads.push({ mesh: bead, x0: sg[0] - ox, L: L, dir: pr[2], ph: bi * 0.5 + li * 0.17 + pi * 0.09 });
+            }
+          });
         });
       });
       // gold edge-connector fingers where the link lands on the SSD
       var gm = mat(rec, '#FBBF24', { hl: false });
       box(rec, g, 1.2, 0.22, 4.2, 7.6 - ox, 0, -oz, null, { material: gm, softEdges: true });
+      for (var f = 0; f < 9; f++) {
+        box(rec, g, 1.0, 0.04, 0.24, 7.6 - ox, 0.22, -1.8 + f * 0.45 - oz, '#B45309', { edges: false, pick: false, shadow: false });
+      }
     };
 
     B.rail = function (rec, def) {
@@ -538,51 +692,157 @@
       if (last) box(rec, g, 1.2, 0.5, 0.7, last[0] - ox, 0.0, last[1] + 0.6 - oz, '#4D7C0F');
     };
 
+    /* =====================================================================
+     * 3D NAND: Die → Plane → Block → Page (wordline layer)
+     * Scenario addressing stays (die 0–3, block 0–5, page 0–7); the block
+     * address LSB selects the plane (even → PL0, odd → PL1), 3 blocks/plane.
+     * ===================================================================== */
+    var PLANES = 2;
+    var NG = {
+      dieW: 13.0, dieD: 9.4, subH: 0.3, cuaH: 0.2, trayH: 0.08, srcH: 0.06,
+      layerH: 0.27, layerGap: 0.075, towerW: 2.55, towerD: 3.0, stepW: 0.16,
+      towerX: [-2.1, 1.05, 4.2], planeZ: [-2.3, 2.3], pbX: -4.3, pbW: 0.75, periX: -5.78, periW: 1.05
+    };
+    NG.base = NG.subH + NG.cuaH;
+    NG.layer0 = NG.base + NG.trayH + NG.srcH;
+    NG.pitch = NG.layerH + NG.layerGap;
+    NG.top = NG.layer0 + PAGES * NG.pitch - NG.layerGap;
+    function nandDieCenter(d) { return [d % 2 ? 7 : -7, d < 2 ? -5.1 : 5.1]; }
+    function planeOf(b) { return b % PLANES; }
+    function slotOf(b) { return Math.floor(b / PLANES); }
+
     B.dies = function (rec, def) {
       var g = rec.body;
-      rec.pages = [];
-      rec.dieCenters = [];
-      var pageMatsByState = null;
+      rec.pages = []; rec.dieCenters = []; rec.nandDies = []; rec.blockFrames = []; rec.blockTops = [];
+      var subM = mat(rec, '#1E293B'), cuaM = mat(rec, '#334155'), periM = mat(rec, '#64748B');
+      var padM = mat(rec, '#FBBF24', { hl: false });
+      var trayM = [mat(rec, '#3B4A66'), mat(rec, '#463F6E')];
+      var srcM = mat(rec, '#0F172A', { hl: false });
+      var pilM = mat(rec, '#0B1220', { hl: false });
+      var blM = mat(rec, '#D4A373', { hl: false, glossy: true });
+      var pilLen = NG.top - NG.layer0 + 0.18;
+      var pilGeo = new THREE.CylinderGeometry(0.075, 0.075, pilLen, 8);
+      var ledGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.12, 14);
+      var frameGeo = new THREE.BoxGeometry(NG.towerW + 0.62, 0.04, NG.towerD + 0.62);
       for (var d = 0; d < DIES; d++) {
-        var cx = (d % 2 ? 7 : -7), cz = (d < 2 ? -5.1 : 5.1);
+        var c = nandDieCenter(d), cx = c[0], cz = c[1];
         rec.dieCenters.push([cx, cz]);
-        box(rec, g, 12.9, 0.5, 9.1, cx, 0, cz, '#334155');
-        var dp = [];
+        // package substrate + CMOS-under-Array periphery layer
+        box(rec, g, NG.dieW, NG.subH, NG.dieD, cx, 0, cz, null, { material: subM });
+        box(rec, g, NG.dieW - 0.6, NG.cuaH, NG.dieD - 0.6, cx + 0.05, NG.subH, cz, null, { material: cuaM, softEdges: true });
+        // ONFI bond pads along the I/O edge (faces the controller)
+        for (var k = 0; k < 9; k++) {
+          box(rec, g, 0.32, 0.06, 0.42, cx - NG.dieW / 2 + 0.24, NG.subH, cz - 3.6 + k * 0.9, null, { material: padM, edges: false, pick: false, shadow: false });
+        }
+        // periphery: I/O + control logic + status register, with R/B# ready/busy LED
+        box(rec, g, NG.periW, 0.42, NG.dieD - 1.2, cx + NG.periX, NG.base, cz, null, { material: periM });
+        var ledM = new THREE.MeshBasicMaterial({ color: col('#22C55E') });
+        var led = new THREE.Mesh(ledGeo, ledM);
+        led.position.set(cx + NG.periX, NG.base + 0.48, cz - (NG.dieD / 2 - 1.15));
+        led.raycast = function () { };
+        g.add(led);
+        var dieRec = { led: led, ledM: ledM, ledOn: false, pbMats: [] };
+        for (var pl = 0; pl < PLANES; pl++) {
+          var pz = cz + NG.planeZ[pl];
+          box(rec, g, 10.7, NG.trayH, NG.towerD + 1.1, cx + 0.55, NG.base, pz, null, { material: trayM[pl], softEdges: true });
+          // page buffer = data/cache register for this plane
+          var pbM = mat(rec, '#38BDF8', { hl: false });
+          box(rec, g, NG.pbW, 0.5, NG.towerD + 0.3, cx + NG.pbX, NG.base + NG.trayH, pz, null, { material: pbM, softEdges: true });
+          for (var s3 = 0; s3 < 4; s3++) {
+            box(rec, g, NG.pbW * 0.7, 0.03, 0.22, cx + NG.pbX, NG.base + NG.trayH + 0.5, pz - 1.05 + s3 * 0.7, '#E0F2FE', { edges: false, pick: false, shadow: false });
+          }
+          dieRec.pbMats.push(pbM);
+        }
+        var dp = [], frames = [], tops = [];
         for (var b = 0; b < BLOCKS; b++) {
+          var tx = cx + NG.towerX[slotOf(b)], tz = cz + NG.planeZ[planeOf(b)], left = tx - NG.towerW / 2;
+          // common source line plate under the string stack
+          box(rec, g, NG.towerW + 0.12, NG.srcH, NG.towerD + 0.12, tx, NG.layer0 - NG.srcH, tz, null, { material: srcM, edges: false, pick: false });
+          // active-block highlight frame
+          var fm = new THREE.MeshBasicMaterial({ color: col(ACCENT), transparent: true, opacity: 0, depthWrite: false });
+          var fr = new THREE.Mesh(frameGeo, fm);
+          fr.position.set(tx, NG.base + NG.trayH + 0.03, tz);
+          fr.visible = false; fr.renderOrder = 2; fr.raycast = function () { };
+          g.add(fr); frames.push(fr);
           var row = [];
           for (var p = 0; p < PAGES; p++) {
-            var x = cx + (p - 3.5) * 1.52, z = cz + (b - 2.5) * 1.42;
+            // WL staircase: every higher wordline layer steps back on the +x side
+            var w = NG.towerW - p * NG.stepW, y = NG.layer0 + p * NG.pitch;
             var m = mat(rec, NAND_COLORS.erased, { hl: false });
-            var cube = box(rec, g, 1.18, 0.5, 1.06, x, 0.5, z, null, { material: m, softEdges: true });
-            cube.userData.page = [d, b, p];
-            row.push({ mesh: cube, mat: m, x: x, z: z, st: 'erased', pulse: false });
+            var slab = box(rec, g, w, NG.layerH, NG.towerD, left + w / 2, y, tz, null, { material: m, softEdges: true });
+            slab.userData.page = [d, b, p];
+            var ax = p === PAGES - 1 ? left + w / 2 : left + w - NG.stepW / 2;
+            row.push({ mesh: slab, mat: m, x: ax, y: y + NG.layerH, z: tz, st: 'erased', pulse: false });
           }
           dp.push(row);
+          // vertical channel-hole strings + copper bitlines across the top
+          var wTop = NG.towerW - (PAGES - 1) * NG.stepW;
+          for (var ci = 0; ci < 3; ci++) {
+            var px = left + 0.26 + ci * (wTop - 0.52) / 2;
+            for (var zi = -1; zi <= 1; zi += 2) {
+              var pil = new THREE.Mesh(pilGeo, pilM);
+              pil.position.set(px, NG.layer0 + pilLen / 2, tz + zi * 0.8);
+              pil.raycast = function () { };
+              g.add(pil);
+            }
+            box(rec, g, 0.09, 0.03, NG.towerD + 0.2, px, NG.top, tz, null, { material: blM, edges: false, pick: false, shadow: false });
+          }
+          tops.push([tx, tz]);
         }
-        rec.pages.push(dp);
+        rec.pages.push(dp); rec.blockFrames.push(frames); rec.blockTops.push(tops);
+        rec.nandDies.push(dieRec);
       }
-      void pageMatsByState;
     };
 
-    // ONFI channel traces are drawn as part of ssd_onfi
+    // ONFI channel buses: CHd → Die d (Manhattan routes avoid crossings)
+    var ONFI_ROUTES = [
+      [[40.1, -3.15], [43.2, -3.15], [43.2, -5.1], [44.6, -5.1]],
+      [[40.1, -1.05], [42.4, -1.05], [42.4, -0.3], [58.0, -0.3], [58.0, -5.1], [58.6, -5.1]],
+      [[40.1, 3.15], [43.2, 3.15], [43.2, 5.1], [44.6, 5.1]],
+      [[40.1, 1.05], [42.4, 1.05], [42.4, 0.3], [58.0, 0.3], [58.0, 5.1], [58.6, 5.1]]
+    ];
+    function polyLen(pts) {
+      var L = 0;
+      for (var i = 1; i < pts.length; i++) L += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+      return L;
+    }
+    function polyAt(pts, L, t) {
+      var dd = t * L;
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i], sl = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+        if (dd <= sl || i === pts.length - 1) {
+          var f = sl > 0 ? Math.min(1, dd / sl) : 0;
+          return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1])];
+        }
+        dd -= sl;
+      }
+      return [pts[0][0], pts[0][1], true];
+    }
+
     function onfiTraces(rec) {
       var def = rec.def, ox = def.pos[0], oz = def.pos[2];
-      var m = mat(rec, '#818CF8', { glossy: true, hl: true });
-      var traces = [
-        [[40.2, -2.4], [44.6, -2.4], [44.6, -5.1], [45.3, -5.1]],
-        [[40.2, -0.8], [57.9, -0.8], [57.9, -5.1], [58.5, -5.1]],
-        [[40.2, 2.8], [44.6, 2.8], [44.6, 5.1], [45.3, 5.1]],
-        [[40.2, 4.4], [43.9, 4.4], [43.9, 0.7], [57.9, 0.7], [57.9, 5.1], [58.5, 5.1]]
-      ];
-      traces.forEach(function (pts) {
+      rec.chanMats = []; rec.chanBeads = [];
+      var beadGeo = new THREE.BoxGeometry(0.5, 0.12, 0.24);
+      ONFI_ROUTES.forEach(function (pts) {
+        var m = mat(rec, '#818CF8', { glossy: true, hl: false });
+        rec.chanMats.push(m);
         for (var i = 0; i < pts.length - 1; i++) {
           var a = pts[i], b = pts[i + 1];
           var dx = b[0] - a[0], dz = b[1] - a[1];
           var horiz = Math.abs(dx) > Math.abs(dz);
-          var L = Math.abs(horiz ? dx : dz) + 0.3;
-          var gpos = new THREE.Vector3((a[0] + b[0]) / 2 - ox, 0.02, (a[1] + b[1]) / 2 - oz);
-          box(rec, rec.group, horiz ? L : 0.3, 0.1, horiz ? 0.3 : L, gpos.x, gpos.y, gpos.z, null, { material: m, edges: false, pick: false, shadow: false });
+          var L = Math.abs(horiz ? dx : dz) + 0.22;
+          box(rec, rec.group, horiz ? L : 0.22, 0.1, horiz ? 0.22 : L, (a[0] + b[0]) / 2 - ox, 0.02, (a[1] + b[1]) / 2 - oz, null, { material: m, edges: false, pick: false, shadow: false });
         }
+        var local = pts.map(function (q) { return [q[0] - ox, q[1] - oz]; });
+        var beads = [];
+        for (var bi = 0; bi < 3; bi++) {
+          var bm = new THREE.MeshBasicMaterial({ color: col('#C7D2FE') });
+          var bead = new THREE.Mesh(beadGeo, bm);
+          bead.visible = false; bead.raycast = function () { }; bead.renderOrder = 3;
+          rec.group.add(bead);
+          beads.push(bead);
+        }
+        rec.chanBeads.push({ pts: local, len: polyLen(local), beads: beads });
       });
     }
 
@@ -746,12 +1006,34 @@
         c.tag = addTag('ssd_wbuf', 'tag-slot', function () { var r = recs.ssd_wbuf; return tmpV.set(c.x, 1.3 + r.body.position.y, 0).applyMatrix4(r.group.matrixWorld); }, { prio: 3, show: 'slot' });
       });
     }
+    var blockTags = [];
     if (recs.nand && recs.nand.dieCenters) {
       recs.nand.dieCenters.forEach(function (c, d) {
-        var t = addTag('nand', 'tag-die', function () { var r = recs.nand; return tmpV.set(c[0] - 6.45, 0.6 + r.body.position.y, c[1] - 4.55).applyMatrix4(r.group.matrixWorld); }, { prio: 4, show: 'die', place: 'corner' });
-        setTagText(t, 'Die ' + d + ' · CH' + d);
+        var t = addTag('nand', 'tag-die', function () { var r = recs.nand; return tmpV.set(c[0] - NG.dieW / 2, NG.subH + r.body.position.y, c[1] - NG.dieD / 2).applyMatrix4(r.group.matrixWorld); }, { prio: 4, show: 'die', place: 'corner' });
+        setTagText(t, 'Die ' + d + ' · LUN' + d + ' · CH' + d);
+        for (var pl = 0; pl < PLANES; pl++) {
+          (function (pl2) {
+            var pt = addTag('nand', 'tag-plane', function () { var r = recs.nand; return tmpV.set(c[0] + NG.pbX, NG.base + 0.7 + r.body.position.y, c[1] + NG.planeZ[pl2] + NG.towerD / 2 + 0.4).applyMatrix4(r.group.matrixWorld); }, { prio: 5, show: 'plane', place: 'below' });
+            setTagText(pt, 'Plane ' + pl2);
+          })(pl);
+        }
+        recs.nand.blockTops[d].forEach(function (tp, b) {
+          var bt = addTag('nand', 'tag-blk', function () { var r = recs.nand; return tmpV.set(tp[0], NG.top + 0.35 + r.body.position.y, tp[1]).applyMatrix4(r.group.matrixWorld); }, { prio: 4, show: 'blk' });
+          setTagText(bt, 'B' + b);
+          blockTags.push({ d: d, b: b, tag: bt });
+        });
       });
     }
+    var chanTags = [];
+    if (recs.ssd_onfi && recs.ssd_onfi.chanLeds) {
+      ONFI_CH_Z.forEach(function (z, ch) {
+        var ct = addTag('ssd_onfi', 'tag-chan', function () { var r = recs.ssd_onfi; return tmpV.set(r.def.size[0] / 2 + 0.1, r.def.size[1] + r.body.position.y, z).applyMatrix4(r.group.matrixWorld); }, { prio: 4, show: 'chan', place: 'right' });
+        setTagText(ct, 'CH' + ch + ' → Die ' + ch);
+        chanTags.push(ct);
+      });
+    }
+    var iotlbTag = recs.iommu ? addTag('iommu', 'tag-iotlb', function () { var r = recs.iommu; return tmpV.set(0, r.def.size[1] + 0.3 + r.body.position.y, 0).applyMatrix4(r.group.matrixWorld); }, { prio: 2, show: 'iotlb', place: 'left' }) : null;
+    var l2pTag = recs.ssd_dram ? addTag('ssd_dram', 'tag-l2p', function () { var r = recs.ssd_dram; return tmpV.set(0, r.def.size[1] + 0.3 + r.body.position.y, -0.2).applyMatrix4(r.group.matrixWorld); }, { prio: 2, show: 'l2p', place: 'below' }) : null;
     var dbTag = recs.ssd_bar ? addTag('ssd_bar', 'tag-db', function () { var r = recs.ssd_bar; return tmpV.set(0, r.def.size[1] + 0.4 + r.body.position.y, 0).applyMatrix4(r.group.matrixWorld); }, { prio: 2, show: 'db', place: 'left' }) : null;
     var plpTag = recs.ssd_plp ? addTag('ssd_plp', 'tag-plp', function () { var r = recs.ssd_plp; return tmpV.set(0, 0.8 + r.body.position.y, 1.9).applyMatrix4(r.group.matrixWorld); }, { prio: 3, show: 'plp', place: 'below' }) : null;
     var powerTag = addTag('ssd_plp', 'tag-power', function () { var r = recs.ssd_plp; return r ? tmpV.set(r.def.pos[0], 5.2, r.def.pos[2]) : tmpV.set(11.2, 5.2, 8.8); }, { prio: 0, show: 'power' });
@@ -963,7 +1245,7 @@
           if (!pick) pick = on[0];
           var pg = isIdx(pick.page, PAGES) ? pick.page : (isIdx(pick.from, PAGES) ? pick.from : 0);
           var c = rec.pages[pick.die][pick.block][pg];
-          return new THREE.Vector3(d.pos[0] + c.x, d.pos[1] + 1.6, d.pos[2] + c.z);
+          return new THREE.Vector3(d.pos[0] + c.x, d.pos[1] + c.y + 1.1, d.pos[2] + c.z);
         }
       }
       return topAnchor(rec);
@@ -999,9 +1281,56 @@
       anim = null;
     }
 
+    /* Live NAND activity derived from the step's ops: which dies/blocks are being
+       programmed, read (incl. GC source reads) or erased in this step. 'invalid'
+       marks are pure FTL metadata and do not touch the flash array. */
+    var nandAct = null;
+    function computeNandAct(step) {
+      var a = { dies: {}, blocks: {}, any: false };
+      // Only steps that actually send a command/data packet into the array are flash operations;
+      // otherwise page-state changes are FTL bookkeeping (e.g. L2P compare-and-swap) and the dies stay ready.
+      var touchesFlash = ((step && step.packets) || []).some(function (pk) { return pk && Array.isArray(pk.path) && pk.path.indexOf('nand') >= 0; });
+      if (!touchesFlash) return null;
+      (step && step.ops || []).forEach(function (o) {
+        if (!o) return;
+        var t = o.op || o.type;
+        if ((t !== 'nand.set' && t !== 'nand.fill' && t !== 'nand.erase') || !isIdx(o.die, DIES) || !isIdx(o.block, BLOCKS)) return;
+        if (t !== 'nand.erase' && o.st === 'invalid') return;
+        var k = o.die + ',' + o.block, cur = a.blocks[k] || { erase: false, read: false, prog: false };
+        if (t === 'nand.erase' || o.st === 'erased') cur.erase = true;
+        else if (o.st === 'read' || o.st === 'gc') cur.read = true;
+        else cur.prog = true;
+        a.blocks[k] = cur;
+        var dd = a.dies[o.die] || { read: false, prog: false };
+        if (cur.read) dd.read = true;
+        if (cur.prog || cur.erase) dd.prog = true;
+        a.dies[o.die] = dd;
+        a.any = true;
+      });
+      return a.any ? a : null;
+    }
+    function refreshBlockTags() {
+      blockTags.forEach(function (bt) {
+        var a = nandAct && nandAct.blocks[bt.d + ',' + bt.b];
+        var on = !!a;
+        bt.tag.active = on;
+        var txt = on ? ('D' + bt.d + '·B' + bt.b + ' · PL' + planeOf(bt.b) + ' · <b>' + (a.erase ? 'ERASE' : (a.read && !a.prog ? 'READ' : 'PROGRAM')) + '</b>') : ('B' + bt.b);
+        setTagText(bt.tag, txt);
+        var cls = 'tag tag-blk' + (on ? ' is-active' + (a.erase ? ' is-erase' : (a.read && !a.prog ? ' is-read' : '')) : '');
+        if (bt.tag.el.className !== cls) { bt.tag.el.className = cls; bt.tag.w = 0; }
+      });
+      chanTags.forEach(function (ct, ch) {
+        var da = nandAct && nandAct.dies[ch];
+        ct.active = !!da;
+        setTagText(ct, 'CH' + ch + ' → Die ' + ch + (da ? ' · <b>' + (da.read && !da.prog ? 'data-out' : 'busy') + '</b>' : ''));
+      });
+    }
+
     this.playStep = function (step, o) {
       o = o || {};
       clearPackets();
+      nandAct = computeNandAct(step);
+      refreshBlockTags();
       var dur = Math.max(250, o.duration || 2200);
       var list = (step && step.packets) || [];
       list.forEach(function (pk) {
@@ -1041,7 +1370,7 @@
     this.finishStep = function () {
       if (anim && !anim.done) { anim.freezeT = null; anim.t0 = now() - anim.dur; updatePackets(); }
     };
-    this.clearPackets = function () { clearPackets(); };
+    this.clearPackets = function () { clearPackets(); nandAct = null; refreshBlockTags(); };
     this.getProgress = function () { return anim ? anim.t : 0; };
     this.isAnimating = function () { return !!(anim && !anim.done); };
 
@@ -1134,7 +1463,21 @@
         r.edgeMat.color.copy(tmpC);
         var em = 0.16 * r.hl + 0.22 * r.flash * (0.6 + 0.4 * Math.sin(tt * 9));
         r.hlMats.forEach(function (m) { if (m.emissive) m.emissive.setRGB(0.31 * em, 0.27 * em, 0.9 * em); });
-        if (r.laneMat && r.laneMat.emissive) r.laneMat.emissive.setRGB(0.25 * r.hl, 0.22 * r.hl, 0.8 * r.hl);
+        if (r.laneMats) r.laneMats.forEach(function (lm) { if (lm.emissive) lm.emissive.setRGB(0.25 * r.hl, 0.22 * r.hl, 0.8 * r.hl); });
+        else if (r.laneMat && r.laneMat.emissive) r.laneMat.emissive.setRGB(0.25 * r.hl, 0.22 * r.hl, 0.8 * r.hl);
+        // PCIe: TX (host→device) and RX (device→host) data beads stream while the link is active
+        if (r.laneBeads) {
+          var lb = r.hl;
+          r.laneBeads.forEach(function (bd) {
+            var vis = lb > 0.08;
+            bd.mesh.visible = vis;
+            if (!vis) return;
+            var ph = (tt * 0.7 + bd.ph) % 1;
+            if (bd.dir < 0) ph = 1 - ph;
+            bd.mesh.position.x = bd.x0 + ph * bd.L;
+            bd.mesh.material.opacity = 0.92 * lb;
+          });
+        }
         r.haloMat.opacity = (0.14 + 0.06 * Math.sin(tt * 4)) * r.hl + 0.22 * r.sel + 0.18 * r.flash;
         if (Math.abs(r.appliedDim - r.dim) > 0.001) applyDim(r);
         // slot / cell pops
@@ -1150,13 +1493,71 @@
           if (r.pinSame) a += off;
           p.position.set(Math.cos(a) * r.pinR, 0, Math.sin(a) * r.pinR);
         });
-        // NAND pulses
+        // IOTLB / L2P entry pops and page-walk flash
+        [r.tlbCells, r.l2pRows].forEach(function (lst) {
+          if (!lst) return;
+          lst.forEach(function (c) { if (c.pop > 0) { c.pop = Math.max(0, c.pop - dt * 1.8); c.mesh.scale.y = 1 + 1.6 * c.pop; c.mat.emissive.setRGB(0.45 * c.pop, 0.3 * c.pop, 0.05 * c.pop); } });
+        });
+        if (r.walkMats) {
+          if (r.walkFlash > 0) {
+            r.walkFlash = Math.max(0, r.walkFlash - dt * 0.45);
+            var wf = r.walkFlash;
+            r.walkMats.forEach(function (m, wi) { var ph = 0.5 + 0.5 * Math.sin(tt * 9 - wi * 1.1); m.emissive.setRGB(0.55 * wf * ph, 0.38 * wf * ph, 0.02); });
+          } else if (r.walkLit) r.walkMats.forEach(function (m) { m.emissive.setRGB(0, 0, 0); });
+          r.walkLit = r.walkFlash > 0;
+        }
+        // ONFI channels: busy LED + glowing bus + data beads (to the die on program/erase, back on read)
+        if (r.chanBeads) {
+          var liveC = !!(anim && !anim.done);
+          r.chanBeads.forEach(function (cb, ch) {
+            var da = nandAct && nandAct.dies[ch];
+            var on = !!da, rd = on && da.read && !da.prog;
+            var ce = on ? (liveC ? 0.55 + 0.45 * Math.sin(tt * 10 + ch) : 0.28) : 0;
+            if (r.chanMats[ch].emissive) r.chanMats[ch].emissive.setRGB((rd ? 0.05 : 0.32) * ce, (rd ? 0.55 : 0.28) * ce, (rd ? 0.5 : 0.95) * ce);
+            var led = r.chanLeds && r.chanLeds[ch];
+            if (led && led.on !== on) { led.on = on; led.mat.color.set(on ? '#F59E0B' : '#22C55E'); }
+            cb.beads.forEach(function (bd, bi) {
+              bd.visible = on && liveC;
+              if (!bd.visible) return;
+              var ph = (tt * 0.42 + bi / cb.beads.length) % 1;
+              if (rd) ph = 1 - ph;
+              var q = polyAt(cb.pts, cb.len, ph);
+              bd.position.set(q[0], 0.2, q[1]);
+              bd.rotation.y = q[2] ? 0 : Math.PI / 2;
+              bd.material.color.set(rd ? '#5EEAD4' : '#C7D2FE');
+            });
+          });
+        }
+        // 3D NAND: page programming / read pulses, erase flash, active-block frames,
+        // page-buffer glow and per-die R/B# (ready = green, busy = amber)
         if (r.pages) {
           var pulse = 0.5 + 0.5 * Math.sin(tt * 6);
-          r.pages.forEach(function (die) { die.forEach(function (row) { row.forEach(function (pg) {
-            if (pg.pulse) pg.mat.emissive.setRGB(0.5 * pulse, 0.32 * pulse, 0.05 * pulse);
-            else if (pg.hadPulse) { pg.mat.emissive.setRGB(0, 0, 0); pg.hadPulse = false; }
-          }); }); });
+          var liveN = anim && !anim.done ? 1 : 0.4;
+          for (var nd = 0; nd < r.pages.length; nd++) {
+            var dieA = nandAct && nandAct.dies[nd];
+            var dr = r.nandDies && r.nandDies[nd];
+            if (dr) {
+              var busy = !!dieA;
+              if (dr.ledOn !== busy) { dr.ledOn = busy; dr.ledM.color.set(busy ? '#F59E0B' : '#22C55E'); }
+              var pv = busy ? liveN * (0.55 + 0.45 * Math.sin(tt * 8 + nd)) : 0;
+              dr.pbMats.forEach(function (m) { m.emissive.setRGB(0.05 * pv, 0.4 * pv, 0.75 * pv); });
+            }
+            for (var nb = 0; nb < r.pages[nd].length; nb++) {
+              var bk = nandAct && nandAct.blocks[nd + ',' + nb];
+              var fr = r.blockFrames && r.blockFrames[nd][nb];
+              if (fr) {
+                var fo = bk ? (0.3 + 0.2 * Math.sin(tt * 5)) * (0.55 + 0.45 * liveN) : 0;
+                fr.visible = fo > 0.01;
+                if (fr.visible) { fr.material.opacity = fo; fr.material.color.set(bk.erase ? '#0EA5E9' : (bk.read && !bk.prog ? '#14B8A6' : ACCENT)); }
+              }
+              var er = bk && bk.erase && liveN > 0.5;
+              r.pages[nd][nb].forEach(function (pg) {
+                if (er) { pg.mat.emissive.setRGB(0.22 * pulse, 0.42 * pulse, 0.7 * pulse); pg.hadPulse = true; }
+                else if (pg.pulse) { pg.mat.emissive.setRGB(0.5 * pulse, 0.32 * pulse, 0.05 * pulse); pg.hadPulse = true; }
+                else if (pg.hadPulse) { pg.mat.emissive.setRGB(0, 0, 0); pg.hadPulse = false; }
+              });
+            }
+          }
         }
         if (r.capMats && powerState === 'holdup') {
           var pp = 0.5 + 0.5 * Math.sin(tt * 7);
@@ -1227,6 +1628,39 @@
             c3.pulse = pulse;
             c3.st = pg ? pg.st : 'erased'; c3.tag = pg ? pg.tag : null;
           }
+        }
+        // IOMMU: IOTLB cells mirror the 4 most recent translations (green hit / amber miss)
+        var im = recs.iommu;
+        if (im && im.tlbCells) {
+          var tl = st.iotlb || [];
+          var recent = tl.slice(-4);
+          im.tlbCells.forEach(function (cc, ci) {
+            var e = recent[ci];
+            cc.mat.color.set(e ? (e.hit ? '#86EFAC' : '#FCD34D') : '#FFFBEB');
+          });
+          var lastT = tl[tl.length - 1];
+          if (prev && !o.instant && tl.length > (prev.iotlb || []).length && recent.length) {
+            im.tlbCells[recent.length - 1].pop = 1;
+            if (lastT && !lastT.hit) im.walkFlash = 1;
+          }
+          if (iotlbTag) setTagText(iotlbTag, lastT ? ('IOTLB <b>' + (lastT.hit ? 'HIT' : 'MISS → 4-level walk') + '</b><br>' + esc(lastT.iova) + ' → ' + esc(lastT.pa)) : '');
+        }
+        // SSD DRAM: L2P strip mirrors the 8 most recent lookups / remaps
+        var dr2 = recs.ssd_dram;
+        if (dr2 && dr2.l2pRows) {
+          var lp = st.l2p || [];
+          var rec8 = lp.slice(-8);
+          var newL2p = prev && !o.instant && lp.length > (prev.l2p || []).length;
+          dr2.l2pRows.forEach(function (rw, ri) {
+            var e2 = rec8[ri];
+            var isLast = ri === rec8.length - 1;
+            var c4 = '#E2E8F0';
+            if (e2) c4 = e2.mode === 'read' ? '#5EEAD4' : (isLast && newL2p ? '#F59E0B' : '#34D399');
+            rw.mat.color.set(c4);
+            if (isLast && newL2p) rw.pop = 1;
+          });
+          var lastL = lp[lp.length - 1];
+          if (l2pTag) setTagText(l2pTag, lastL ? ('L2P ' + (lastL.mode === 'read' ? 'lookup' : 'remap') + ' <b>' + esc(lastL.lba) + ' → ' + esc(lastL.ppa) + '</b>' + (lastL.old ? '<br><span>was ' + esc(lastL.old) + '</span>' : '')) : '');
         }
         // PLP
         var pr = recs.ssd_plp;
@@ -1307,7 +1741,7 @@
       var extra = '';
       if (h.page && lastState) {
         var pg = lastState.nand[h.page[0]][h.page[1]][h.page[2]];
-        extra = '<div class="tip-x">Die ' + h.page[0] + ' · Block ' + h.page[1] + ' · Page ' + h.page[2] + ' — <b>' + esc(pg.st) + '</b>' + (pg.tag ? ' · ' + esc(pg.tag) : '') + '</div>';
+        extra = '<div class="tip-x">Die ' + h.page[0] + ' · Plane ' + planeOf(h.page[1]) + ' · Block ' + h.page[1] + ' · Page ' + h.page[2] + ' (WL' + h.page[2] + ') — <b>' + esc(pg.st) + '</b>' + (pg.tag ? ' · ' + esc(pg.tag) : '') + '</div>';
       } else if (h.slot != null && lastState) {
         var q = h.id === 'dram_sq' ? lastState.sq : lastState.cq;
         var v = q.slots[h.slot];
@@ -1434,6 +1868,10 @@
           case 'slot': ok = isA ? P > 5.0 : (!inStep && labelsOn && P > 14); break;
           case 'pin': ok = isA ? P > 6.5 : (!inStep && labelsOn && P > 11); break;
           case 'die': ok = (isA && P > 6.8) || (!inStep && labelsOn && P > 8.5); break;
+          case 'plane': ok = (isA && P > 22) || (!inStep && labelsOn && P > 13); break;
+          case 'blk': ok = t.active ? P > 4.2 : (!inStep && labelsOn && P > 12.5); break;
+          case 'chan': ok = t.active ? P > 5 : (!inStep && labelsOn && P > 10.5); break;
+          case 'iotlb': case 'l2p': ok = isA && P > 4.5; break;
           case 'db': ok = isA || (!inStep && labelsOn && P > 10); break;
           case 'plp': ok = isA || powerState !== 'on' || (!inStep && labelsOn && P > 10); break;
           case 'ruh': ok = isA && P > 5.0; break;
