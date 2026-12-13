@@ -1239,6 +1239,48 @@
     ]
   },
   {
+    "id": "placement-id",
+    "term": "PID",
+    "fullName": "Placement Identifier & Placement Handle",
+    "aliases": [
+      "Placement Identifier",
+      "Placement Handle",
+      "PHNDL",
+      "RUAMW",
+      "RGIF",
+      "RGID"
+    ],
+    "caseSensitive": true,
+    "domain": "nvme",
+    "pillar": "specs",
+    "diagram": "fdp",
+    "oneLine": "The 16-bit FDP write-steering tag in CDW13.DSPEC splitting into Reclaim Group ID (RGID) and namespace Placement Handle (PHNDL) while RUAMW tracks remaining superblock writes.",
+    "bigPicture": "To steer host writes onto physical flash without altering LBA block semantics, NVMe Base 2.4 (`§5.2.13.1.29` Fig. 296–297, `§8.1.12`) pairs two identifiers across every FDP write. Each namespace declares a `Placement Handle` (`PHNDL`) list at `create-ns` time mapping stream numbers `0..NPH-1` onto Endurance Group `Reclaim Unit Handles` (`RUH`). Every `Write (01h)` carries `CDW12.DTYPE = 02h` and a 16-bit `Placement Identifier` (`PID`) in `CDW13.DSPEC[31:16]`. `RGIF` bits split `PID` into upper `RGID` bits and lower `PHNDL` bits, while `I/O Management Receive (12h)` reports remaining `RUAMW` logical blocks.",
+    "howItWorks": [
+      "When `RGIF = 0h` (single Reclaim Group, `NRG = 1`), all 16 bits `PID[15:00]` encode `PHNDL`; when `RGIF > 0h`, upper bits `PID[15:(16-RGIF)]` select `RGID` and lower bits `PID[(15-RGIF):00]` select `PHNDL`.",
+      "Controller translates `PHNDL` via the namespace Placement Handle List onto an `RUH`, programming the payload into that handle’s active `RU` inside `RGID` and decrementing `RUAMW` by `NLB + 1`.",
+      "If a host sends an out-of-range `PID` (`RGID >= NRG` or `PHNDL >= NPH`), the write is NEVER aborted — the controller absorbs it via an accessible fallback RUH and emits Host Event `03h` (`Invalid Placement Identifier`).",
+      "Hosts poll `RUAMW` and `EARUTR` via `I/O Management Receive (12h, MO = 01h)` (`nvme fdp status`) or advance handles cleanly via `I/O Management Send (1Dh, MO = 01h)` (`nvme fdp update`)."
+    ],
+    "formula": "PID = (RGID << (16 - RGIF)) | PHNDL | Remaining RU Capacity = RUAMW * LBA_Size",
+    "example": "In SPDK `fdp` test output (Samsung FDP v4 §10, `NRG = 2`, `RGIF = 2`), `Placement Identifier 0x0001` targets `RG 0`, `PH 1 -> RUH 2` (`RUAMW = 0x6000` blocks), while `0x4001` targets `RG 1`, `PH 1 -> RUH 2`. Sending `PID = 0x00FF` logs Host Event `03h` without dropping the write.",
+    "whyItMatters": "16-bit `PID` tagging requires zero protocol round-trips per write, gracefully falls back on host misconfiguration without failing production I/O, and gives alignment-aware apps (`CacheLib`, RocksDB, checkpoint writers) exact `RUAMW` superblock visibility.",
+    "levers": [
+      "Verify `LID 20h` `RGIF` before packing `RGID` into upper bits of `CDW13.DSPEC` (`0` on OCP Single RG drives).",
+      "Enable Host Event `03h` (`Invalid Placement Identifier`) via `FID 1Eh` during bring-up so mistagged streams surface immediately in `LID 23h`.",
+      "Align large object/SSTable allocation boundaries to `RUAMW` (e.g. via `nvme fdp status`) to avoid spanning two RUs unnecessarily.",
+      "Use `io_uring_cmd` (`fio --fdp=1 --fdp_pli=...`) or `lblk write-dir` on `/dev/ngXnY` when bypassing kernel write-hint mappings."
+    ],
+    "related": [
+      "fdp",
+      "ruh",
+      "sqe",
+      "waf",
+      "gc",
+      "endurance-group"
+    ]
+  },
+  {
     "id": "zns",
     "term": "ZNS",
     "fullName": "Zoned Namespaces",

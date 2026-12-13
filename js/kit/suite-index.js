@@ -72,7 +72,7 @@
       "learningOrder": 5,
       "code": "SPECS RAIL",
       "title": "Industry Specifications",
-      "subtitle": "Normative Wire & Register Contracts · NVMe Base 2.4 · OCP DSSD 2.7 · OCP HBF 0.7",
+      "subtitle": "Normative Wire & Register Contracts · NVMe Base 2.4 · OCP DSSD 2.7 · OCP HBF 0.7 · NVMe FDP + Sim",
       "accent": "#059669",
       "apps": [
         "speclab"
@@ -562,6 +562,56 @@
       "pillar": "specs",
       "track": "ocp",
       "url": "https://guymdls.github.io/speclab/?plate=ocp-08"
+    },
+    {
+      "key": "speclab:fdp-01",
+      "app": "speclab",
+      "id": "fdp-01",
+      "code": "F01",
+      "title": "FDP Entity Hierarchy: Endurance Group, Reclaim Group, Reclaim Unit, RUH & Placement Handle",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-01"
+    },
+    {
+      "key": "speclab:fdp-02",
+      "app": "speclab",
+      "id": "fdp-02",
+      "code": "F02",
+      "title": "FDP Write Data Path: 16-Bit PID Bit Layout, RUAMW Countdown, Invalid PID & II vs PI Isolation",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-02"
+    },
+    {
+      "key": "speclab:fdp-03",
+      "app": "speclab",
+      "id": "fdp-03",
+      "code": "F03",
+      "title": "FDP Control Plane: FID 1Dh/1Eh, Log Pages 20h–23h, I/O Mgmt 12h/1Dh & OCP DSSD v2.7 Profiles",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-03"
+    },
+    {
+      "key": "speclab:fdp-04",
+      "app": "speclab",
+      "id": "fdp-04",
+      "code": "F04",
+      "title": "Garbage Collection in Action: Why Mixed FTL Triggers WAF 3.2x and How FDP Reclaims at ~1.00x",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-04"
+    },
+    {
+      "key": "speclab:fdp-05",
+      "app": "speclab",
+      "id": "fdp-05",
+      "code": "F05",
+      "title": "Linux Software Ecosystem & Tooling: io_uring_cmd Passthru, Write Hints, SPDK, xNVMe & QEMU",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-05"
     },
     {
       "key": "aistack:ai-7layer-stack",
@@ -1285,6 +1335,56 @@
       "track": "ocp",
       "url": "https://guymdls.github.io/speclab/?plate=ocp-08"
     },
+    "speclab:fdp-01": {
+      "key": "speclab:fdp-01",
+      "app": "speclab",
+      "id": "fdp-01",
+      "code": "F01",
+      "title": "FDP Entity Hierarchy: Endurance Group, Reclaim Group, Reclaim Unit, RUH & Placement Handle",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-01"
+    },
+    "speclab:fdp-02": {
+      "key": "speclab:fdp-02",
+      "app": "speclab",
+      "id": "fdp-02",
+      "code": "F02",
+      "title": "FDP Write Data Path: 16-Bit PID Bit Layout, RUAMW Countdown, Invalid PID & II vs PI Isolation",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-02"
+    },
+    "speclab:fdp-03": {
+      "key": "speclab:fdp-03",
+      "app": "speclab",
+      "id": "fdp-03",
+      "code": "F03",
+      "title": "FDP Control Plane: FID 1Dh/1Eh, Log Pages 20h–23h, I/O Mgmt 12h/1Dh & OCP DSSD v2.7 Profiles",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-03"
+    },
+    "speclab:fdp-04": {
+      "key": "speclab:fdp-04",
+      "app": "speclab",
+      "id": "fdp-04",
+      "code": "F04",
+      "title": "Garbage Collection in Action: Why Mixed FTL Triggers WAF 3.2x and How FDP Reclaims at ~1.00x",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-04"
+    },
+    "speclab:fdp-05": {
+      "key": "speclab:fdp-05",
+      "app": "speclab",
+      "id": "fdp-05",
+      "code": "F05",
+      "title": "Linux Software Ecosystem & Tooling: io_uring_cmd Passthru, Write Hints, SPDK, xNVMe & QEMU",
+      "pillar": "specs",
+      "track": "fdp",
+      "url": "https://guymdls.github.io/speclab/?plate=fdp-05"
+    },
     "aistack:ai-7layer-stack": {
       "key": "aistack:ai-7layer-stack",
       "app": "aistack",
@@ -1599,6 +1699,7 @@
       "ssd3d:system",
       "archstack:bmc-ocp-dcscm",
       "speclab:ocp-02",
+      "speclab:fdp-03",
       "speclab:hbf-04",
       "iopath:gc-fdp",
       "archstack:ocp-rack",
@@ -1669,6 +1770,7 @@
       "archstack:nvme-dualport-ha",
       "speclab:hbf-04",
       "speclab:hbf-05",
+      "speclab:fdp-02",
       "iopath:kv-cmd"
     ],
     "pcie": [
@@ -1720,6 +1822,7 @@
       "speclab:nvme-05",
       "speclab:nvme-06",
       "speclab:hbf-03",
+      "speclab:fdp-04",
       "aistack:ai-cuda-pytorch-cluster",
       "aistack:ai-mlperf-observability",
       "aistack:ai-vector-db",
@@ -1794,6 +1897,7 @@
       "iopath:fdp-write"
     ],
     "spdk": [
+      "speclab:fdp-05",
       "archstack:nvme-direct-switch",
       "aistack:ai-cuda-pytorch-cluster",
       "archstack:fullstack-os-hw",
@@ -1815,6 +1919,7 @@
       "iopath:fdp-write",
       "iopath:gds-read",
       "archstack:hbf-stack",
+      "speclab:fdp-04",
       "iopath:plp-flush",
       "iopath:telemetry"
     ],
@@ -1828,6 +1933,7 @@
       "archstack:nvme-zns-fdp-cs",
       "archstack:fullstack-os-hw",
       "archstack:nvme-essd-onfi",
+      "speclab:fdp-05",
       "aistack:ai-rag-pipeline",
       "iopath:kv-cmd"
     ],
@@ -1876,6 +1982,7 @@
       "speclab:nvme-07",
       "speclab:ocp-06",
       "archstack:fullstack-os-hw",
+      "speclab:fdp-01",
       "iopath:std-read",
       "iopath:fdp-write",
       "iopath:telemetry",
@@ -1885,6 +1992,7 @@
       "speclab:hbf-06",
       "speclab:ocp-00",
       "speclab:ocp-05",
+      "speclab:fdp-04",
       "aistack:ai-checkpoint-storage-loop",
       "aistack:ai-inference-prefill-decode",
       "aistack:ai-vector-db",
@@ -1924,6 +2032,7 @@
       "iopath:std-read",
       "archstack:fullstack-os-hw",
       "archstack:nvme-essd-onfi",
+      "speclab:fdp-05",
       "iopath:kv-cmd"
     ],
     "gds": [
@@ -2137,6 +2246,7 @@
       "speclab:hbf-01",
       "aistack:ai-vllm-serving-path",
       "archstack:hbf-stack",
+      "speclab:fdp-04",
       "archstack:gpu-internals",
       "speclab:hbf-04",
       "speclab:hbf-05",
@@ -2172,6 +2282,19 @@
     ],
     "tpm": [
       "archstack:tcg-security",
+      "archstack:bmc-ocp-dcscm"
+    ],
+    "placement-id": [
+      "speclab:fdp-02",
+      "iopath:fdp-write",
+      "speclab:nvme-07",
+      "speclab:fdp-01",
+      "speclab:fdp-03",
+      "iopath:gc-fdp",
+      "archstack:nvme-zns-fdp-cs",
+      "speclab:nvme-02",
+      "speclab:fdp-04",
+      "speclab:fdp-05",
       "archstack:bmc-ocp-dcscm"
     ],
     "tcg-opal": [
@@ -2321,9 +2444,11 @@
       "speclab:ocp-00",
       "speclab:ocp-05",
       "speclab:ocp-02",
+      "speclab:fdp-03",
       "aistack:ai-checkpoint-storage-loop",
       "iopath:std-write",
       "archstack:nvme-gpudirect-p2p",
+      "speclab:fdp-02",
       "aistack:ai-data-checkpoint-pipeline",
       "iopath:zns-append"
     ],
@@ -2349,6 +2474,7 @@
       "iopath:zns-append",
       "archstack:nvme-zns-fdp-cs",
       "iopath:std-write",
+      "speclab:fdp-04",
       "iopath:fdp-write",
       "iopath:gc-fdp",
       "iopath:gds-read",
@@ -2360,6 +2486,7 @@
       "speclab:nvme-07",
       "speclab:hbf-07",
       "speclab:ocp-06",
+      "speclab:fdp-01",
       "aistack:ai-checkpoint-storage-loop",
       "iopath:telemetry",
       "ssd3d:device"
@@ -2382,6 +2509,7 @@
       "archstack:nvme-direct-switch",
       "speclab:hbf-02",
       "speclab:hbf-05",
+      "speclab:fdp-04",
       "iopath:zns-append"
     ],
     "wear-leveling": [
@@ -2390,12 +2518,15 @@
     ],
     "gc": [
       "iopath:gc-std",
+      "speclab:fdp-04",
       "iopath:gc-fdp",
+      "speclab:fdp-02",
       "iopath:zns-append",
       "archstack:nvme-zns-fdp-cs",
       "archstack:nvme-essd-onfi",
-      "aistack:ai-checkpoint-storage-loop",
       "speclab:nvme-07",
+      "aistack:ai-checkpoint-storage-loop",
+      "speclab:fdp-05",
       "iopath:std-write",
       "iopath:fdp-write"
     ],
@@ -2426,13 +2557,16 @@
       "iopath:fdp-write",
       "iopath:zns-append",
       "speclab:nvme-01",
+      "speclab:fdp-02",
+      "speclab:fdp-05",
       "iopath:gc-std",
       "speclab:nvme-03",
       "speclab:nvme-05",
       "ssd3d:system",
       "archstack:nvme-essd-onfi",
       "speclab:nvme-06",
-      "speclab:ocp-01"
+      "speclab:ocp-01",
+      "speclab:fdp-03"
     ],
     "lba": [
       "iopath:std-write",
@@ -2455,6 +2589,7 @@
     "namespace": [
       "archstack:nvme-sriov-vfio",
       "speclab:nvme-02",
+      "speclab:fdp-01",
       "speclab:nvme-08",
       "speclab:nvme-04",
       "iopath:kv-cmd",
@@ -2465,6 +2600,8 @@
       "archstack:nvme-of-rdma-tcp",
       "archstack:nvme-zns-fdp-cs",
       "speclab:ocp-08",
+      "speclab:fdp-03",
+      "speclab:fdp-05",
       "iopath:gds-read",
       "archstack:nvme-essd-onfi",
       "archstack:os-kernel",
@@ -2482,12 +2619,17 @@
       "archstack:nvme-essd-onfi",
       "speclab:nvme-06",
       "speclab:nvme-07",
+      "speclab:fdp-01",
       "iopath:gc-std"
     ],
     "fdp": [
       "speclab:nvme-07",
       "archstack:nvme-zns-fdp-cs",
+      "speclab:fdp-03",
       "speclab:ocp-06",
+      "speclab:fdp-04",
+      "speclab:fdp-01",
+      "speclab:fdp-05",
       "iopath:fdp-write",
       "aistack:ai-checkpoint-storage-loop",
       "speclab:nvme-02",
@@ -2495,6 +2637,7 @@
       "aistack:ai-vector-db",
       "speclab:ocp-00",
       "ssd3d:device",
+      "speclab:fdp-02",
       "archstack:nvme-essd-onfi",
       "speclab:nvme-06",
       "speclab:hbf-08",
@@ -2526,13 +2669,15 @@
       "iopath:std-read",
       "iopath:fdp-write",
       "archstack:nvme-direct-switch",
-      "speclab:ocp-03"
+      "speclab:ocp-03",
+      "speclab:fdp-05"
     ],
     "sgl": [
       "speclab:nvme-05",
       "speclab:nvme-01",
       "archstack:nvme-of-rdma-tcp",
       "speclab:nvme-04",
+      "speclab:fdp-05",
       "archstack:nvme-gpudirect-p2p",
       "archstack:nvme-direct-switch"
     ],
@@ -2544,6 +2689,7 @@
     "qos": [
       "archstack:nvme-sriov-vfio",
       "speclab:ocp-03",
+      "speclab:fdp-04",
       "archstack:nvme-zns-fdp-cs",
       "speclab:ocp-00"
     ],
@@ -2551,7 +2697,9 @@
       "archstack:nvme-dualport-ha",
       "speclab:nvme-07",
       "speclab:nvme-02",
-      "speclab:nvme-08"
+      "speclab:nvme-08",
+      "speclab:fdp-01",
+      "speclab:fdp-04"
     ],
     "aen": [
       "speclab:ocp-05",
@@ -2575,21 +2723,29 @@
       "aistack:ai-data-checkpoint-pipeline"
     ],
     "ruh": [
+      "speclab:fdp-01",
       "iopath:fdp-write",
       "archstack:nvme-zns-fdp-cs",
       "speclab:nvme-07",
       "iopath:gc-fdp",
+      "speclab:fdp-02",
+      "speclab:fdp-03",
       "speclab:nvme-02",
       "speclab:ocp-06",
+      "speclab:fdp-05",
+      "speclab:fdp-04",
       "aistack:ai-checkpoint-storage-loop"
     ],
     "waf": [
+      "speclab:fdp-04",
       "iopath:gc-std",
       "archstack:nvme-zns-fdp-cs",
       "iopath:gc-fdp",
       "speclab:nvme-07",
       "iopath:zns-append",
+      "speclab:fdp-03",
       "speclab:ocp-02",
+      "speclab:fdp-05",
       "iopath:fdp-write",
       "iopath:kv-cmd",
       "ssd3d:device",
@@ -2598,12 +2754,15 @@
       "speclab:hbf-06",
       "speclab:ocp-00",
       "speclab:ocp-06",
+      "speclab:fdp-02",
       "iopath:plp-flush"
     ],
     "erase-block": [
       "iopath:gc-std",
+      "speclab:fdp-01",
       "archstack:nvme-zns-fdp-cs",
       "iopath:fdp-write",
+      "speclab:fdp-04",
       "iopath:zns-append",
       "speclab:nvme-02",
       "speclab:nvme-07",
@@ -2619,6 +2778,7 @@
       "speclab:nvme-07",
       "speclab:hbf-06",
       "speclab:ocp-00",
+      "speclab:fdp-04",
       "aistack:ai-rag-pipeline",
       "iopath:std-read",
       "iopath:gc-fdp"
@@ -2644,10 +2804,12 @@
     ],
     "endurance-group": [
       "speclab:nvme-02",
+      "speclab:fdp-01",
       "speclab:nvme-07",
       "iopath:fdp-write",
       "iopath:gc-fdp",
-      "speclab:ocp-06"
+      "speclab:ocp-06",
+      "speclab:fdp-03"
     ],
     "queue-depth": [
       "speclab:ocp-01",
@@ -2701,6 +2863,7 @@
       "speclab:ocp-00",
       "speclab:ocp-01",
       "speclab:ocp-05",
+      "speclab:fdp-03",
       "iopath:gc-std",
       "speclab:ocp-02",
       "speclab:ocp-06",
@@ -2728,6 +2891,7 @@
       "speclab:ocp-04",
       "speclab:ocp-05",
       "speclab:ocp-08",
+      "speclab:fdp-03",
       "iopath:std-write",
       "iopath:fdp-write",
       "iopath:zns-append"
@@ -2751,7 +2915,8 @@
     ],
     "dif-dix": [
       "speclab:ocp-06",
-      "speclab:ocp-00"
+      "speclab:ocp-00",
+      "speclab:fdp-03"
     ],
     "vpd": [
       "ssd3d:system",
@@ -2769,7 +2934,12 @@
     ],
     "trim-deallocate": [
       "iopath:gc-fdp",
-      "speclab:ocp-03"
+      "speclab:ocp-03",
+      "speclab:fdp-04"
+    ],
+    "over-provisioning": [
+      "speclab:fdp-04",
+      "iopath:zns-append"
     ],
     "mlperf": [
       "aistack:ai-mlperf-observability",
@@ -2873,9 +3043,6 @@
       "iopath:std-write",
       "iopath:std-read"
     ],
-    "over-provisioning": [
-      "iopath:zns-append"
-    ],
     "nvme-kv": [
       "iopath:kv-cmd"
     ],
@@ -2974,7 +3141,8 @@
       "telemetry",
       "tpm",
       "hardware-rot",
-      "pcie"
+      "pcie",
+      "placement-id"
     ],
     "archstack:tcg-security": [
       "tcg-opal",
@@ -3214,6 +3382,7 @@
       "io-uring",
       "onfi",
       "pcie",
+      "placement-id",
       "dram",
       "tlc",
       "lba",
@@ -3248,6 +3417,7 @@
       "nand-flash",
       "ana",
       "zns",
+      "placement-id",
       "wear-leveling",
       "lba",
       "pcie",
@@ -3301,6 +3471,7 @@
     ],
     "speclab:nvme-07": [
       "ana",
+      "placement-id",
       "fdp",
       "ruh",
       "waf",
@@ -3308,11 +3479,11 @@
       "nand-flash",
       "erase-block",
       "endurance-group",
+      "gc",
       "ftl",
       "zns",
       "namespace",
       "tail-latency",
-      "gc",
       "telemetry"
     ],
     "speclab:nvme-08": [
@@ -3573,6 +3744,75 @@
       "pcie",
       "namespace",
       "smart"
+    ],
+    "speclab:fdp-01": [
+      "ruh",
+      "placement-id",
+      "fdp",
+      "namespace",
+      "endurance-group",
+      "erase-block",
+      "nand-flash",
+      "zns",
+      "ftl",
+      "ana"
+    ],
+    "speclab:fdp-02": [
+      "placement-id",
+      "ruh",
+      "gc",
+      "sqe",
+      "fdp",
+      "plp",
+      "dram",
+      "waf"
+    ],
+    "speclab:fdp-03": [
+      "fdp",
+      "placement-id",
+      "ruh",
+      "ocp-dssd",
+      "waf",
+      "telemetry",
+      "namespace",
+      "plp",
+      "dif-dix",
+      "endurance-group",
+      "sqe",
+      "smart"
+    ],
+    "speclab:fdp-04": [
+      "waf",
+      "fdp",
+      "gc",
+      "ruh",
+      "ftl",
+      "trim-deallocate",
+      "erase-block",
+      "over-provisioning",
+      "kv-cache",
+      "qos",
+      "placement-id",
+      "nand-flash",
+      "pcie",
+      "onfi",
+      "tail-latency",
+      "qlc",
+      "ana"
+    ],
+    "speclab:fdp-05": [
+      "fdp",
+      "spdk",
+      "ruh",
+      "sqe",
+      "sgl",
+      "waf",
+      "placement-id",
+      "namespace",
+      "io-uring",
+      "blk-mq",
+      "prp",
+      "gc"
     ],
     "aistack:ai-7layer-stack": [
       "pytorch",
@@ -3885,6 +4125,7 @@
       "latency-monitor"
     ],
     "iopath:fdp-write": [
+      "placement-id",
       "ruh",
       "pcie",
       "doorbell",
@@ -4008,6 +4249,7 @@
       "sqe",
       "iommu",
       "nand-flash",
+      "placement-id",
       "onfi",
       "ocp-dssd",
       "lba",
@@ -4336,26 +4578,27 @@
     },
     "pillar-specs": {
       "kicker": "Cross-Cutting Specs Rail",
-      "title": "Industry Specifications: NVMe Base 2.4, OCP DSSD 2.7 & OCP HBF v0.7.0",
+      "title": "Industry Specifications: NVMe Base 2.4, OCP DSSD 2.7, OCP HBF v0.7.0 & NVMe FDP",
       "pillar": "specs",
-      "summary": "Architecture concepts become interoperable data-center silicon only when codified into wire-level specifications. SpecLab separates three foundational standards so you can inspect exact byte offsets, opcodes, log pages, MMIO registers, and security protocols.",
+      "summary": "Architecture concepts become interoperable data-center silicon only when codified into wire-level specifications. SpecLab separates four foundational standards — including a dedicated NVMe FDP section with a live Host-to-NAND + GC simulator — so you can inspect exact byte offsets, opcodes, log pages, MMIO registers, and placement handles.",
       "flow": [
-        "NVMe Base Rev. 2.4 defines the universal transport model (PCIe & Fabrics), 64B SQE / 16B CQE, PRP/SGL, Admin/I/O commands, FDP, ANA, and Live Migration.",
+        "NVMe Base Rev. 2.4 defines the universal transport model (PCIe & Fabrics), 64B SQE / 16B CQE, PRP/SGL, Admin/I/O commands, ANA, and Live Migration.",
         "OCP Datacenter NVMe SSD v2.7 layers hyperscale fleet contracts atop NVMe: EDSFF form factors, LID C0h–CAh logs, Latency Monitor, Telemetry FIFOs, PLP, NVMe-MI, and SPDM/TCG.",
-        "OCP HBF v0.7.0 defines the new 16-Hi 3D NAND memory tier: UCIe/AXI base die, 16 independent channels, ECC status codes, MMIO 0x14C REDCAP, and LTT/STT/CATTRIP thermal ladders."
+        "OCP HBF v0.7.0 defines the new 16-Hi 3D NAND memory tier: UCIe/AXI base die, 16 independent channels, ECC status codes, MMIO 0x14C REDCAP, and LTT/STT/CATTRIP thermal ladders.",
+        "NVMe FDP + Live GC Sim breaks down EG -> RG -> RU -> RUH -> PH -> PID, II vs PI isolation, LID 20h–23h, and Linux/CacheLib telemetry while simulating live GC WAF."
       ],
       "keyTerms": [
         "sqe",
         "prp",
         "fdp",
+        "ruh",
+        "placement-id",
         "ocp-dssd",
-        "latency-monitor",
         "nvme-mi",
-        "spdm",
         "hbf"
       ],
-      "startLabel": "Start with OCP Big Picture (O01)",
-      "startUrl": "https://guymdls.github.io/speclab/?plate=ocp-00",
+      "startLabel": "Launch FDP Live Simulator",
+      "startUrl": "https://guymdls.github.io/speclab/?spec=fdp",
       "connectsTo": [
         {
           "label": "Watch Specs Execute in IOPath",
@@ -4463,7 +4706,7 @@
       ]
     },
     "spec-nvme": {
-      "kicker": "SpecLab · Track 1 of 3 (NVM Express Base Spec Rev. 2.4)",
+      "kicker": "SpecLab · Track 1 of 4 (NVM Express Base Spec Rev. 2.4)",
       "title": "The Universal NVMe Protocol Contract: Queues, Commands, FDP & Cloud Mobility",
       "pillar": "specs",
       "summary": "Eight 3D cutaway plates distilling the ratified NVMe Base Rev. 2.4 specification — from PCIe vs. Fabrics transports and subsystem hierarchy down to 64B SQEs, PRP/SGL data pointers, FDP/ANA, and Live Migration.",
@@ -4492,7 +4735,7 @@
       ]
     },
     "spec-hbf": {
-      "kicker": "SpecLab · Track 2 of 3 (OCP HBF Architecture Spec v0.7.0)",
+      "kicker": "SpecLab · Track 2 of 4 (OCP HBF Architecture Spec v0.7.0)",
       "title": "High Bandwidth Flash: Bridging HBM Bandwidth and 3D NAND Capacity",
       "pillar": "specs",
       "summary": "Eight 3D cutaway plates covering the OCP HBF v0.7.0 architecture — 16-Hi 3D NAND CBA stacks, TSVs, UCIe/AXI chiplet attach, 16 independent host channels, ECC/REDCAP registers, and thermal protection.",
@@ -4521,7 +4764,7 @@
       ]
     },
     "spec-ocp": {
-      "kicker": "SpecLab · Track 3 of 3 (OCP Datacenter NVMe SSD v2.7)",
+      "kicker": "SpecLab · Track 3 of 4 (OCP Datacenter NVMe SSD v2.7)",
       "title": "Hyperscale Fleet SSD Contract: Logs, Latency Monitor, PLP, NVMe-MI & Zero-Trust",
       "pillar": "specs",
       "summary": "Nine 3D cutaway plates breaking down the 253-page OCP DSSD v2.7 specification — starting with the O01 End-to-End Fleet Contract Big Picture down through EDSFF, C0h–CAh logs, Latency Monitor, Telemetry, PLP, NVMe-MI, and SPDM/TCG.",
@@ -4550,6 +4793,39 @@
         {
           "label": "Inspect OOB Bus (NVMe 3D Lab)",
           "url": "https://guymdls.github.io/ssd-3d/system.html"
+        }
+      ]
+    },
+    "spec-fdp": {
+      "kicker": "SpecLab · Track 4 of 4 (NVMe FDP Deep Dive + Live Host-to-NAND GC Simulator)",
+      "title": "Flexible Data Placement: RU, RUH, PH, PID, II vs PI & Live Garbage Collection WAF",
+      "pillar": "specs",
+      "summary": "Interactive Host-to-NAND + live Garbage Collection simulator paired with 5 architectural cutaway plates covering every FDP entity, 16-bit PID splitting, FID 1Dh/1Eh, LID 20h–23h telemetry, OCP Single-RG/Die-Placement profiles, and Linux io_uring_cmd / CacheLib Navy workloads.",
+      "flow": [
+        "Use the interactive Simulator above to click entities (EG, RG, RU, RUH, PH, PID, RUAMW), trigger TRIM (09h) & Force GC, and race FDP (~1.0x WAF) side-by-side against Conventional FTL (~2.5–3.2x).",
+        "Switch to 3D Spec Plates F01–F03 to inspect hierarchy, RGIF bit splitting, II (01h) vs PI (02h) isolation, LID 20h–23h, and I/O Mgmt 12h/1Dh.",
+        "Finish with F04–F05 for zero-copy GC math and Meta CacheLib Navy / FIO io_uring_cmd / QEMU v8.0+ enablement."
+      ],
+      "keyTerms": [
+        "fdp",
+        "ruh",
+        "placement-id",
+        "waf",
+        "gc",
+        "trim-deallocate",
+        "endurance-group",
+        "ocp-dssd"
+      ],
+      "startLabel": "Explore F01 · FDP Entity Hierarchy",
+      "startUrl": "https://guymdls.github.io/speclab/?plate=fdp-01",
+      "connectsTo": [
+        {
+          "label": "Compare 3D GC Standard vs FDP (IOPath)",
+          "url": "https://guymdls.github.io/iopath/?scenario=gc-fdp"
+        },
+        {
+          "label": "AI Checkpoint Burst Loop (AIStack)",
+          "url": "https://guymdls.github.io/aistack/?plate=ai-checkpoint-storage-loop"
         }
       ]
     },
@@ -5160,6 +5436,71 @@
         "app": "iopath",
         "id": "telemetry",
         "why": "Watch an OOB MCTP / NVMe-MI health poll in action"
+      }
+    ],
+    "speclab:fdp-01": [
+      {
+        "app": "iopath",
+        "id": "fdp-write",
+        "why": "Watch FDP 3-stream write packets cross Host, FTL & NAND live"
+      },
+      {
+        "app": "archstack",
+        "id": "nvme-zns-fdp-cs",
+        "why": "Compare FDP entity abstractions against ZNS & NVMe KV"
+      }
+    ],
+    "speclab:fdp-02": [
+      {
+        "app": "iopath",
+        "id": "fdp-write",
+        "why": "Step through SQE CDW12.DTYPE=02h & CDW13.DSPEC PID decoding"
+      },
+      {
+        "app": "iopath",
+        "id": "gc-fdp",
+        "why": "Observe GC skipping relocation under clean FDP isolation"
+      }
+    ],
+    "speclab:fdp-03": [
+      {
+        "app": "iopath",
+        "id": "gc-fdp",
+        "why": "Inspect live LID 22h HBMW/MBMW counters during FDP GC"
+      },
+      {
+        "app": "iopath",
+        "id": "telemetry",
+        "why": "Explore OCP fleet telemetry alongside FDP event logging"
+      }
+    ],
+    "speclab:fdp-04": [
+      {
+        "app": "iopath",
+        "id": "gc-std",
+        "why": "Compare steady-state Conventional GC (WAF 2.50) step-by-step"
+      },
+      {
+        "app": "iopath",
+        "id": "gc-fdp",
+        "why": "Verify zero-copy FDP GC (WAF 1.00) in 3D"
+      },
+      {
+        "app": "aistack",
+        "id": "ai-checkpoint-storage-loop",
+        "why": "See AI checkpoints driving 3.2x vs 1.0x SSD WAF"
+      }
+    ],
+    "speclab:fdp-05": [
+      {
+        "app": "iopath",
+        "id": "fdp-write",
+        "why": "Trace io_uring_cmd SQE submission into an FDP NVMe controller"
+      },
+      {
+        "app": "archstack",
+        "id": "os-kernel",
+        "why": "Review Linux io_uring, VFS & blk-mq host layers"
       }
     ],
     "iopath:std-write": [
