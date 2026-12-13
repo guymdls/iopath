@@ -10,6 +10,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="js/kit/suite-kit.css">
+  <style>
+    .toggles { align-items: center; }
+    .toggles .sk-hdr-tools { margin-left: 4px; padding-left: 8px; border-left: 1px solid var(--line); }
+    .toggles .sk-hdr-btn { height: 32px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+    #sk-primer-slot .sk-primer { margin: 0; padding: 10px 11px; }
+    #sk-primer-slot .sk-primer-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+    #sk-primer-slot .sk-primer-title { font-size: 13px; line-height: 1.3; }
+    #sk-primer-slot .sk-primer-body { grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    #sk-primer-slot .sk-primer-summary, #sk-primer-slot .sk-primer-flow { font-size: 12px; }
+    .app.left-collapsed #sk-primer-slot { display: none; }
+    @media (max-width: 1200px) { .left #sk-primer-slot { display: none; } }
+    #sk-continue-slot .sk-continue { margin-top: 0; }
+    #sk-continue-slot .sk-continue-grid { grid-template-columns: 1fr; }
+    body.sk-has-journey { padding-bottom: 0; }
+    body.sk-has-journey .app { height: calc(100vh - 64px); }
+    body.sk-has-journey .sk-journey-bar { bottom: 6px; padding: 7px 12px; }
+  </style>
 </head>
 <body>
   <div id="app" class="app">
@@ -54,6 +72,7 @@
           </button>
         </div>
         <div class="left-scroll">
+          <div id="sk-primer-slot" style="margin-bottom:10px;"></div>
           <section class="legend" id="legend" aria-label="How to read"></section>
           <nav class="scn-list" id="scnList"></nav>
         </div>
@@ -122,6 +141,7 @@
             </div>
             <div class="tab-body" id="tabBody"></div>
           </section>
+          <div id="sk-continue-slot"></div>
         </div>
       </aside>
     </div>
@@ -132,6 +152,10 @@
   <script src="js/entities.js"></script>
   <script src="js/scenarios.js"></script>
   <script src="js/world.js"></script>
+  <script src="js/kit/diagrams.js"></script>
+  <script src="js/kit/glossary-data.js"></script>
+  <script src="js/kit/suite-index.js"></script>
+  <script src="js/kit/suite-kit.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

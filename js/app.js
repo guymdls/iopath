@@ -10,7 +10,10 @@
   function warn() { try { console.warn.apply(console, ['[IOPath]'].concat([].slice.call(arguments))); } catch (e) { /* ignore */ } }
   function $(id) { return D.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function rich(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function rich(s) {
+    var html = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+    return W.SuiteKit ? W.SuiteKit.linkify(html) : html;
+  }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   var PHASE_COLORS = {
@@ -177,7 +180,7 @@
       el.innerHTML = '<div class="step-top"><span class="chip soft" style="--pc:' + esc(S.scn.accent || '#4F46E5') + '">' + esc(S.scn.group || 'Scenario') + '</span><span class="step-idx">overview</span></div>' +
         '<h2 class="step-title">' + esc(S.scn.title || S.scn.id) + '</h2>' +
         (S.scn.summary ? '<p class="intro-sum">' + rich(S.scn.summary) + '</p>' : '') +
-        '<table class="kv">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
+        '<table class="kv">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + rich(r[1]) + '</td></tr>'; }).join('') + '</table>' +
         '<div class="cta"><span class="kbd">Space</span> play · <span class="kbd">→</span> step · <span class="kbd">F</span> fit · <span class="kbd">I</span> isolate</div>';
       return;
     }
@@ -185,12 +188,12 @@
     var h = '<div class="step-top"><span class="chip" style="--pc:' + c + '">' + esc(st.phase || 'Step') + '</span><span class="step-idx">' + esc(st.id || '') + ' · ' + S.idx + '/' + N() + '</span></div>';
     h += '<h2 class="step-title">' + esc(st.title || '') + '</h2>';
     if (st.detail) h += '<p class="step-detail">' + rich(st.detail) + '</p>';
-    if (st.spec) h += '<div class="spec">§ ' + esc(st.spec) + '</div>';
+    if (st.spec) h += '<div class="spec">§ ' + rich(st.spec) + '</div>';
     if (Array.isArray(st.actors) && st.actors.length) {
       h += '<div class="actors">' + st.actors.map(function (a) { return '<button type="button" class="actor-pill" data-ent="' + esc(a) + '">' + esc(entName(a)) + '</button>'; }).join('') + '</div>';
     }
     if (Array.isArray(st.fields) && st.fields.length) {
-      h += '<table class="kv">' + st.fields.slice(0, 12).map(function (f) { return '<tr><td>' + esc(f && f.k) + '</td><td>' + esc(f && f.v) + '</td></tr>'; }).join('') + '</table>';
+      h += '<table class="kv">' + st.fields.slice(0, 12).map(function (f) { return '<tr><td>' + esc(f && f.k) + '</td><td>' + rich(f && f.v) + '</td></tr>'; }).join('') + '</table>';
     }
     el.innerHTML = h;
   }
@@ -201,7 +204,7 @@
     if (!show) { el.hidden = true; return; }
     el.hidden = false;
     el.innerHTML = '<div class="oc-title">✓ Journey complete — outcome</div><div class="oc-grid">' +
-      S.scn.outcome.map(function (o) { return '<div class="oc-item"><div class="k">' + esc(o && o.k) + '</div><div class="v">' + esc(o && o.v) + '</div></div>'; }).join('') + '</div>';
+      S.scn.outcome.map(function (o) { return '<div class="oc-item"><div class="k">' + esc(o && o.k) + '</div><div class="v">' + rich(o && o.v) + '</div></div>'; }).join('') + '</div>';
   }
 
   function renderEntity() {
@@ -307,7 +310,7 @@
       });
       h += '</tbody></table>';
       var notes = lp.rows.filter(function (r) { return r.note; }).slice(-2);
-      if (notes.length) h += '<div class="empty" style="font-style:normal">' + notes.map(function (r) { return esc(r.lba) + ': ' + esc(r.note); }).join('<br>') + '</div>';
+      if (notes.length) h += '<div class="empty" style="font-style:normal">' + notes.map(function (r) { return esc(r.lba) + ': ' + rich(r.note); }).join('<br>') + '</div>';
     }
     return h + '</div>';
   }
@@ -386,7 +389,7 @@
       '<div class="empty" style="font-style:normal;margin-top:4px">Hold-up capacitor energy: <b style="color:#1E293B">' + Math.round(plp) + '%</b></div></div>';
     var notes = st.notes || [], bn = base ? (base.notes || []).length : Infinity;
     h += '<div class="sec"><div class="sec-h"><span>Notes &amp; events</span><span>' + notes.length + '</span></div>';
-    h += notes.length ? '<div class="notes">' + notes.map(function (n, i) { return '<span class="note"' + (i >= bn ? ' style="background:#FEF9C3;border-color:#FACC15;color:#854D0E"' : '') + '>' + esc(n) + '</span>'; }).join('') + '</div>' : '<div class="empty">No events yet.</div>';
+    h += notes.length ? '<div class="notes">' + notes.map(function (n, i) { return '<span class="note"' + (i >= bn ? ' style="background:#FEF9C3;border-color:#FACC15;color:#854D0E"' : '') + '>' + rich(n) + '</span>'; }).join('') + '</div>' : '<div class="empty">No events yet.</div>';
     return h + '</div>';
   }
 
@@ -490,6 +493,7 @@
     S.scn = s;
     markActiveCard();
     buildTicks();
+    if (W.SuiteKit) W.SuiteKit.mountContinue($('sk-continue-slot'), 'iopath', S.scn.id);
     if (changed && !opt.initial) select(null);
     jump(step || 0, { initial: !!opt.initial, freezeT: opt.freezeT });
   }
@@ -586,6 +590,10 @@
     buildLegend();
     buildList();
     bind();
+    if (W.SuiteKit) {
+      W.SuiteKit.mountHeaderTools(D.querySelector('.topbar .toggles'));
+      W.SuiteKit.mountPrimer($('sk-primer-slot'), 'iopath-sim', { defaultCollapsed: true });
+    }
     try {
       world = WAPI ? WAPI.create({ host: $('viewport'), labels: $('labels'), onSelect: function (id) { select(id); } }) : null;
     } catch (e) { warn('world create failed', e && e.message); world = null; }
@@ -619,7 +627,7 @@
     }
     var freeze = q.t != null && q.t !== '' && isFinite(Number(q.t)) ? clamp(Number(q.t), 0, 1) : null;
     var step = q.step != null ? parseInt(q.step, 10) : 0;
-    load(q.s, isFinite(step) ? step : 0, { initial: true, freezeT: step > 0 ? freeze : null });
+    load(q.s || q.scenario, isFinite(step) ? step : 0, { initial: true, freezeT: step > 0 ? freeze : null });
     if (S.selected) select(S.selected);
     if (q.autoplay === '1') play();
   }
